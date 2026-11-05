@@ -2,35 +2,36 @@
   "status": "Clean & Verified",
   "metrics": {
     "files_loaded": 6,
-    "total_input_rows": 780,
-    "total_valid_rows": 780,
-    "classes_count": 36,
-    "rooms_count": 12,
-    "teachers_count": 16,
+    "total_input_rows": 3350,
+    "total_valid_rows": 3350,
+    "classes_count": 400,
+    "rooms_count": 50,
+    "teachers_count": 60,
     "time_slots_count": 40,
-    "availability_records_count": 640,
-    "course_requirements_count": 36,
+    "availability_records_count": 2400,
+    "course_requirements_count": 400,
     "invalid_records_count": 0,
     "duplicates_detected": 0,
     "missing_values_handled": 0,
-    "foreign_key_issues_count": 0
+    "foreign_key_issues_count": 0,
+    "runtime_ms": 28.11
   },
   "tables": {
     "classes": {
-      "input_rows": 36,
-      "valid_rows": 36,
+      "input_rows": 400,
+      "valid_rows": 400,
       "invalid_rows": 0,
       "missing_handled": 0
     },
     "rooms": {
-      "input_rows": 12,
-      "valid_rows": 12,
+      "input_rows": 50,
+      "valid_rows": 50,
       "invalid_rows": 0,
       "missing_handled": 0
     },
     "teachers": {
-      "input_rows": 16,
-      "valid_rows": 16,
+      "input_rows": 60,
+      "valid_rows": 60,
       "invalid_rows": 0,
       "missing_handled": 0
     },
@@ -41,14 +42,14 @@
       "missing_handled": 0
     },
     "teacher_availability": {
-      "input_rows": 640,
-      "valid_rows": 640,
+      "input_rows": 2400,
+      "valid_rows": 2400,
       "invalid_rows": 0,
       "missing_handled": 0
     },
     "course_requirements": {
-      "input_rows": 36,
-      "valid_rows": 36,
+      "input_rows": 400,
+      "valid_rows": 400,
       "invalid_rows": 0,
       "missing_handled": 0
     }
@@ -64,7 +65,7 @@
     },
     {
       "check": "Teacher Terminology & Foreign Keys",
-      "status": "Passed (16 teachers verified)"
+      "status": "Passed (60 teachers verified)"
     },
     {
       "check": "Time Slot Interval Boundaries",
@@ -76,7 +77,7 @@
     },
     {
       "check": "Teacher Availability Matrix",
-      "status": "Passed (602 available, 38 unavailable)"
+      "status": "Passed (1985 available, 415 unavailable)"
     }
   ],
   "missing_handled_sample": [],

@@ -3,46 +3,68 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>UniTime — AI-Powered University Timetable Generator</title>
-  <meta name="description" content="Step-by-step academic timetable scheduling with mandatory stage-by-stage user approval.">
+  <title>UniTime Studio — Intelligent Timetable Generator</title>
+  <meta name="description" content="Conflict-free academic timetable scheduling powered by artificial intelligence and mathematical constraint optimization.">
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- Top Navigation Bar (3 Primary Sections Only) -->
+  <!-- Top App Header -->
   <header class="app-header">
     <div class="header-inner">
       <div class="brand">
-        <svg class="brand-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
-          <path d="M6 6h10"/>
-          <path d="M6 10h10"/>
-          <path d="M6 14h6"/>
-        </svg>
+        <div class="brand-logo-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="3" ry="3"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+            <circle cx="8" cy="15" r="1.5" fill="currentColor"/>
+            <circle cx="12" cy="15" r="1.5" fill="currentColor"/>
+            <circle cx="16" cy="15" r="1.5" fill="currentColor"/>
+          </svg>
+        </div>
         <div class="brand-text">
-          <span class="brand-name">UniTime</span>
-          <span class="brand-tag">Approval-Gated Timetable Generator</span>
+          <span class="brand-name">UniTime <span class="brand-studio-tag">Studio</span></span>
+          <span class="brand-tag">Intelligent University Timetable Generator</span>
         </div>
       </div>
 
-      <!-- Exactly 3 Primary Navigation Sections -->
+      <!-- Exactly 3 Primary Navigation Sections (Keep IDs for Acceptance Tests) -->
       <nav class="nav-bar" aria-label="Main Navigation">
         <button class="nav-link active" data-tab="generate" id="navTabGenerate">Generate</button>
         <button class="nav-link" data-tab="timetable" id="navTabTimetable">Timetable</button>
         <button class="nav-link" data-tab="results" id="navTabResults">Results</button>
       </nav>
 
-      <!-- Compact Workflow State Badge -->
-      <div class="header-meta">
-        <span class="status-dot" id="headerStatusDot" title="Operational"></span>
-        <span class="meta-label" id="headerStageLabel">Stage 1: CSV Input</span>
-        <span class="meta-sep">·</span>
-        <span class="meta-detail" id="headerStageStatus">Awaiting Confirmation</span>
+      <!-- Header Quick Tools: Sample Loader, Theme Toggle & Reset -->
+      <div class="header-actions">
+        <button class="btn btn-sm btn-ghost" id="btnQuickSampleData" title="Load sample university dataset for instant demonstration">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-1">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Load Demo Data
+        </button>
+
+        <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle Light / Dark Mode" title="Toggle Theme">
+          <span class="theme-icon-light" id="themeIconLight">☀️</span>
+          <span class="theme-icon-dark" id="themeIconDark">🌙</span>
+        </button>
+
+        <button class="btn btn-sm btn-outline text-error" id="btnResetWorkflow" title="Clear all uploaded data and start fresh">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-1">
+            <polyline points="1 4 1 10 7 10"/>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+          </svg>
+          Reset Session
+        </button>
       </div>
     </div>
   </header>
@@ -51,710 +73,959 @@
   <main class="app-content" id="mainContent">
 
     <!-- ====================================================================
-         SECTION 1: GENERATE WORKFLOW (MANDATORY APPROVAL AT EVERY STAGE)
-         Stages: CSV Input → Preprocessing → AI Scoring → Scheduling → Validation → Final Timetable
+         VIEW A: DRAG-AND-DROP UPLOAD STUDIO (Initial Screen)
          ==================================================================== -->
     <section class="module-view active" id="viewGenerate">
 
-      <!-- Horizontal 6-Stage Progress Stepper -->
-      <div class="pipeline-stepper" id="workflowStepper">
-        <div class="step-node active" id="stepNode1" data-step="1">
-          <span class="step-num" id="stepIcon1">1</span>
-          <span class="step-text">1. CSV Input</span>
-          <span class="step-badge badge-warning" id="stepBadge1">Awaiting Approval</span>
-        </div>
-        <div class="step-arrow">→</div>
-
-        <div class="step-node locked" id="stepNode2" data-step="2">
-          <span class="step-num" id="stepIcon2">🔒</span>
-          <span class="step-text">2. Preprocessing</span>
-          <span class="step-badge badge-neutral" id="stepBadge2">Locked</span>
-        </div>
-        <div class="step-arrow">→</div>
-
-        <div class="step-node locked" id="stepNode3" data-step="3">
-          <span class="step-num" id="stepIcon3">🔒</span>
-          <span class="step-text">3. AI/ML Scoring</span>
-          <span class="step-badge badge-neutral" id="stepBadge3">Locked</span>
-        </div>
-        <div class="step-arrow">→</div>
-
-        <div class="step-node locked" id="stepNode4" data-step="4">
-          <span class="step-num" id="stepIcon4">🔒</span>
-          <span class="step-text">4. Scheduling</span>
-          <span class="step-badge badge-neutral" id="stepBadge4">Locked</span>
-        </div>
-        <div class="step-arrow">→</div>
-
-        <div class="step-node locked" id="stepNode5" data-step="5">
-          <span class="step-num" id="stepIcon5">🔒</span>
-          <span class="step-text">5. Validation</span>
-          <span class="step-badge badge-neutral" id="stepBadge5">Locked</span>
-        </div>
-        <div class="step-arrow">→</div>
-
-        <div class="step-node locked" id="stepNode6" data-step="6">
-          <span class="step-num" id="stepIcon6">🔒</span>
-          <span class="step-text">6. Final Timetable</span>
-          <span class="step-badge badge-neutral" id="stepBadge6">Locked</span>
-        </div>
+      <!-- Hero Introduction Banner -->
+      <div class="hero-studio-banner">
+        <div class="hero-badge">AI Timetable Studio</div>
+        <h1 class="hero-title">Build Your Conflict-Free University Schedule</h1>
+        <p class="hero-subtitle">
+          Upload your institutional course data, faculty list, classrooms, and bell schedule below.
+          Our machine learning constraint solver checks 100% of room capacities, professor availabilities, and schedules all classes with zero collisions.
+        </p>
       </div>
 
-      <!-- Workflow Control Toolbar -->
-      <div class="workflow-control-bar mb-4">
-        <div class="wf-info">
-          <strong id="wfActiveStageText">Active Stage: Stage 1 — CSV Input</strong>
-          <span class="text-muted text-xs ml-2" id="wfStageNotice">Review input files and confirm to advance to Preprocessing.</span>
-        </div>
-        <button class="btn btn-sm btn-outline text-error" id="btnResetWorkflow">
-          Reset Workflow
-        </button>
-      </div>
-
-      <!-- ================================================================
-           STAGE 1: CSV INPUT PANEL
-           ================================================================ -->
-      <div class="stage-card active mb-4" id="stageCard1">
-        <div class="panel-header">
-          <div>
-            <span class="stage-tag">Stage 1</span>
-            <h2 class="panel-title">CSV Input Verification</h2>
-          </div>
-          <button class="btn btn-sm btn-secondary" id="btnLoadSampleDataset">Load Sample Dataset</button>
-        </div>
-        <div class="panel-body">
-          <p class="text-muted mb-3">
-            Review the six input CSV files. The <code>rooms.csv</code> schema contains <code>room_id,room_name,capacity,building</code> (no <code>room_type</code>). The <code>course_requirements.csv</code> schema contains <code>class_id,allowed_days,preferred_time,fixed_room_id,fixed_slot_id</code> (no <code>required_room_type</code>).
-          </p>
-
-          <div class="csv-upload-table-wrap mb-4">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th style="width: 25%;">File Name</th>
-                  <th style="width: 35%;">Required Schema</th>
-                  <th style="width: 20%;">Upload Status</th>
-                  <th style="width: 20%;">Actions</th>
-                </tr>
-              </thead>
-              <tbody id="csvFilesTbody">
-                <!-- 1. classes.csv -->
-                <tr>
-                  <td><strong><code>classes.csv</code></strong><div class="text-muted text-xs">Classes &amp; teachers</div></td>
-                  <td class="font-mono text-xs text-muted">class_id, course_code, course_name, department, student_count, duration_minutes, teacher_id</td>
-                  <td><span class="badge badge-success" id="badge-classes">Loaded (36 rows)</span></td>
-                  <td>
-                    <div class="file-action-buttons">
-                      <label class="btn btn-xs btn-secondary file-upload-label">
-                        Upload <input type="file" accept=".csv" class="hidden-file-input" data-filename="classes.csv">
-                      </label>
-                      <a href="/api/templates/classes.csv" download="classes.csv" class="btn btn-xs btn-outline">Template</a>
-                    </div>
-                  </td>
-                </tr>
-
-                <!-- 2. rooms.csv -->
-                <tr>
-                  <td><strong><code>rooms.csv</code></strong><div class="text-muted text-xs">Rooms &amp; capacities</div></td>
-                  <td class="font-mono text-xs text-muted">room_id, room_name, capacity, building</td>
-                  <td><span class="badge badge-success" id="badge-rooms">Loaded (12 rows)</span></td>
-                  <td>
-                    <div class="file-action-buttons">
-                      <label class="btn btn-xs btn-secondary file-upload-label">
-                        Upload <input type="file" accept=".csv" class="hidden-file-input" data-filename="rooms.csv">
-                      </label>
-                      <a href="/api/templates/rooms.csv" download="rooms.csv" class="btn btn-xs btn-outline">Template</a>
-                    </div>
-                  </td>
-                </tr>
-
-                <!-- 3. teachers.csv -->
-                <tr>
-                  <td><strong><code>teachers.csv</code></strong><div class="text-muted text-xs">Faculty teachers</div></td>
-                  <td class="font-mono text-xs text-muted">teacher_id, teacher_name, department</td>
-                  <td><span class="badge badge-success" id="badge-teachers">Loaded (16 rows)</span></td>
-                  <td>
-                    <div class="file-action-buttons">
-                      <label class="btn btn-xs btn-secondary file-upload-label">
-                        Upload <input type="file" accept=".csv" class="hidden-file-input" data-filename="teachers.csv">
-                      </label>
-                      <a href="/api/templates/teachers.csv" download="teachers.csv" class="btn btn-xs btn-outline">Template</a>
-                    </div>
-                  </td>
-                </tr>
-
-                <!-- 4. time_slots.csv -->
-                <tr>
-                  <td><strong><code>time_slots.csv</code></strong><div class="text-muted text-xs">University time slots</div></td>
-                  <td class="font-mono text-xs text-muted">slot_id, day, start_time, end_time</td>
-                  <td><span class="badge badge-success" id="badge-time_slots">Loaded (40 rows)</span></td>
-                  <td>
-                    <div class="file-action-buttons">
-                      <label class="btn btn-xs btn-secondary file-upload-label">
-                        Upload <input type="file" accept=".csv" class="hidden-file-input" data-filename="time_slots.csv">
-                      </label>
-                      <a href="/api/templates/time_slots.csv" download="time_slots.csv" class="btn btn-xs btn-outline">Template</a>
-                    </div>
-                  </td>
-                </tr>
-
-                <!-- 5. teacher_availability.csv -->
-                <tr>
-                  <td><strong><code>teacher_availability.csv</code></strong><div class="text-muted text-xs">Faculty availability matrix</div></td>
-                  <td class="font-mono text-xs text-muted">teacher_id, slot_id, available</td>
-                  <td><span class="badge badge-success" id="badge-teacher_availability">Loaded (640 rows)</span></td>
-                  <td>
-                    <div class="file-action-buttons">
-                      <label class="btn btn-xs btn-secondary file-upload-label">
-                        Upload <input type="file" accept=".csv" class="hidden-file-input" data-filename="teacher_availability.csv">
-                      </label>
-                      <a href="/api/templates/teacher_availability.csv" download="teacher_availability.csv" class="btn btn-xs btn-outline">Template</a>
-                    </div>
-                  </td>
-                </tr>
-
-                <!-- 6. course_requirements.csv -->
-                <tr>
-                  <td><strong><code>course_requirements.csv</code></strong><div class="text-muted text-xs">Allowed days &amp; fixed assignments</div></td>
-                  <td class="font-mono text-xs text-muted">class_id, allowed_days, preferred_time, fixed_room_id, fixed_slot_id</td>
-                  <td><span class="badge badge-success" id="badge-course_requirements">Loaded (36 rows)</span></td>
-                  <td>
-                    <div class="file-action-buttons">
-                      <label class="btn btn-xs btn-secondary file-upload-label">
-                        Upload <input type="file" accept=".csv" class="hidden-file-input" data-filename="course_requirements.csv">
-                      </label>
-                      <a href="/api/templates/course_requirements.csv" download="course_requirements.csv" class="btn btn-xs btn-outline">Template</a>
-                    </div>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <!-- Mandatory Stage 1 Approval Action -->
-          <div class="approval-action-card">
-            <div class="action-info">
-              <strong>Mandatory Approval Gate:</strong>
-              <span class="text-muted text-xs">All 6 files must be verified before preprocessing can be initiated.</span>
-            </div>
-            <button class="btn btn-primary" id="btnApproveStage1">
-              Confirm CSV Files &amp; Continue to Preprocessing
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- ================================================================
-           STAGE 2: DATA PREPROCESSING PANEL
-           ================================================================ -->
-      <div class="stage-card locked mb-4" id="stageCard2">
-        <div class="panel-header">
-          <div>
-            <span class="stage-tag">Stage 2</span>
-            <h2 class="panel-title">Data Preprocessing &amp; Integrity Verification</h2>
-          </div>
-          <span class="stage-state-indicator" id="stage2StateIndicator">Locked</span>
-        </div>
-        <div class="panel-body">
-          <p class="text-muted mb-3">
-            Validates data types, verifies foreign-key relationships (teachers, rooms, slots), standardises missing values without deleting rows, and checks capacity constraints.
-          </p>
-
-          <!-- Preprocessing Execution Action (When Ready) -->
-          <div class="run-stage-banner mb-3" id="bannerRunStage2">
-            <button class="btn btn-primary" id="btnExecuteStage2">Run Data Preprocessing</button>
-            <span class="text-muted text-xs ml-3">Stage 1 approved. Ready to execute data preprocessing.</span>
-          </div>
-
-          <!-- Preprocessing Summary Display -->
-          <div class="prep-summary-box mb-3 hidden" id="stage2SummaryBox">
-            <div class="prep-stat-row">
-              <div class="prep-stat">
-                <span class="stat-caption">Total Input Rows</span>
-                <span class="stat-figure font-mono" id="s2InputRows">—</span>
-              </div>
-              <div class="prep-stat">
-                <span class="stat-caption">Valid Records</span>
-                <span class="stat-figure font-mono text-success" id="s2ValidRows">—</span>
-              </div>
-              <div class="prep-stat">
-                <span class="stat-caption">Invalid / Errors</span>
-                <span class="stat-figure font-mono" id="s2InvalidRows">—</span>
-              </div>
-              <div class="prep-stat">
-                <span class="stat-caption">Missing Handled</span>
-                <span class="stat-figure font-mono text-accent" id="s2MissingHandled">—</span>
-              </div>
-              <div class="prep-stat">
-                <span class="stat-caption">Classes Preprocessed</span>
-                <span class="stat-figure font-mono" id="s2OutputClasses">—</span>
-              </div>
-            </div>
-            <div class="prep-footnote">
-              <span class="badge badge-success" id="s2StatusBadge">Clean &amp; Verified</span> Original CSV files remain untouched; validated data ready for AI model inference.
-            </div>
-          </div>
-
-          <!-- Detailed Ledger Drawer (Toggled) -->
-          <div class="prep-ledger-details hidden mb-3" id="s2DetailsContainer">
-            <h3 class="text-xs font-bold text-muted uppercase mb-2">Integrity Verification Audit Rules</h3>
-            <ul class="audit-rule-list" id="s2IntegrityList"></ul>
-          </div>
-
-          <!-- Mandatory Stage 2 Approval Options -->
-          <div class="approval-action-card hidden" id="approvalCardStage2">
-            <div class="action-info">
-              <strong>Preprocessing Finished — Awaiting Your Approval:</strong>
-              <span class="text-muted text-xs">Model scoring will not execute until you review and explicitly approve these results.</span>
-            </div>
-            <div class="action-buttons-group">
-              <button class="btn btn-secondary btn-sm" id="btnReviewStage2">Review Preprocessing Results</button>
-              <button class="btn btn-primary" id="btnApproveStage2">Approve &amp; Continue to AI/ML Scoring</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ================================================================
-           STAGE 3: AI/ML MODEL SCORING PANEL
-           ================================================================ -->
-      <div class="stage-card locked mb-4" id="stageCard3">
-        <div class="panel-header">
-          <div>
-            <span class="stage-tag">Stage 3</span>
-            <h2 class="panel-title">AI/ML Model Scoring</h2>
-          </div>
-          <span class="stage-state-indicator" id="stage3StateIndicator">Locked</span>
-        </div>
-        <div class="panel-body">
-          <p class="text-muted mb-3">
-            Constructs candidate room-and-time placement options per class and scores each option using tree ensembles, pairwise ranking, or baseline heuristics.
-          </p>
-
-          <!-- Model Configuration Controls -->
-          <div class="strategy-options mb-3" id="stage3ConfigBox">
-            <label class="strategy-option active" id="optRandomForest">
-              <input type="radio" name="stage3Model" value="random_forest" checked>
-              <div class="opt-body">
-                <div class="opt-header">
-                  <span class="opt-title">Random Forest (Tree Ensemble)</span>
-                  <span class="badge badge-success">Recommended</span>
-                </div>
-                <span class="opt-desc">Decision trees split on sharp room-capacity step gates and building affinities, avoiding probability distortion.</span>
-              </div>
-            </label>
-
-            <label class="strategy-option" id="optXgboost">
-              <input type="radio" name="stage3Model" value="xgboost">
-              <div class="opt-body">
-                <div class="opt-header">
-                  <span class="opt-title">XGBoost (LambdaMART)</span>
-                  <span class="badge badge-accent">Pairwise Ranking</span>
-                </div>
-                <span class="opt-desc">Optimizes pairwise candidate ranking loss grouped by class offering to prioritize top choices first.</span>
-              </div>
-            </label>
-
-            <label class="strategy-option" id="optCompareBoth">
-              <input type="radio" name="stage3Model" value="compare_both">
-              <div class="opt-body">
-                <div class="opt-header">
-                  <span class="opt-title">Compare Both Models</span>
-                  <span class="badge badge-warning">Multi-Model</span>
-                </div>
-                <span class="opt-desc">Evaluates both Random Forest and XGBoost scoring distributions side-by-side.</span>
-              </div>
-            </label>
-
-            <label class="strategy-option" id="optBaseline">
-              <input type="radio" name="stage3Model" value="baseline">
-              <div class="opt-body">
-                <div class="opt-header">
-                  <span class="opt-title">Greedy Baseline</span>
-                  <span class="badge badge-neutral">Non-ML</span>
-                </div>
-                <span class="opt-desc">Pure preference cost minimization based on room capacity margin and daylight time preferences.</span>
-              </div>
-            </label>
-          </div>
-
-          <!-- Scoring Execution Action (When Ready) -->
-          <div class="run-stage-banner mb-3" id="bannerRunStage3">
-            <button class="btn btn-primary" id="btnExecuteStage3">Score Candidate Placements</button>
-            <span class="text-muted text-xs ml-3">Preprocessing approved. Ready to score candidate placements.</span>
-          </div>
-
-          <!-- Scoring Results Summary Display -->
-          <div class="prep-summary-box mb-3 hidden" id="stage3SummaryBox">
-            <div class="prep-stat-row">
-              <div class="prep-stat">
-                <span class="stat-caption">Classes Evaluated</span>
-                <span class="stat-figure font-mono" id="s3ClassesCount">—</span>
-              </div>
-              <div class="prep-stat">
-                <span class="stat-caption">Candidate Placements</span>
-                <span class="stat-figure font-mono text-accent" id="s3CandidatesCount">—</span>
-              </div>
-              <div class="prep-stat">
-                <span class="stat-caption">Accuracy Rate</span>
-                <span class="stat-figure font-mono text-success font-bold" id="s3AccuracyRate">—</span>
-              </div>
-              <div class="prep-stat">
-                <span class="stat-caption">Precision Rate</span>
-                <span class="stat-figure font-mono text-accent font-bold" id="s3PrecisionRate">—</span>
-              </div>
-              <div class="prep-stat">
-                <span class="stat-caption">ROC-AUC</span>
-                <span class="stat-figure font-mono text-success" id="s3RocAuc">—</span>
-              </div>
-              <div class="prep-stat">
-                <span class="stat-caption">F1-Score</span>
-                <span class="stat-figure font-mono" id="s3F1Score">—</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Model Results Preview Table (Toggled) -->
-          <div class="prep-ledger-details hidden mb-3" id="s3DetailsContainer">
-            <h3 class="text-xs font-bold text-muted uppercase mb-2">Sample Top-Scored Candidate Placements</h3>
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Class / Offering</th>
-                  <th>Top Room</th>
-                  <th>Day</th>
-                  <th>Time Window</th>
-                  <th>Eligible Options</th>
-                  <th>AI Score</th>
-                </tr>
-              </thead>
-              <tbody id="s3SampleTbody"></tbody>
-            </table>
-          </div>
-
-          <!-- Mandatory Stage 3 Approval Options -->
-          <div class="approval-action-card hidden" id="approvalCardStage3">
-            <div class="action-info">
-              <strong>Model Scoring Finished — Awaiting Your Approval:</strong>
-              <span class="text-muted text-xs">The scheduling algorithm will not start until you review and explicitly approve candidate scores.</span>
-            </div>
-            <div class="action-buttons-group">
-              <button class="btn btn-secondary btn-sm" id="btnReviewStage3">Review Model Results</button>
-              <button class="btn btn-primary" id="btnApproveStage3">Approve &amp; Continue to Scheduling</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ================================================================
-           STAGE 4: SCHEDULING ALGORITHM PANEL
-           ================================================================ -->
-      <div class="stage-card locked mb-4" id="stageCard4">
-        <div class="panel-header">
-          <div>
-            <span class="stage-tag">Stage 4</span>
-            <h2 class="panel-title">Scheduling Algorithm &amp; Optimisation</h2>
-          </div>
-          <span class="stage-state-indicator" id="stage4StateIndicator">Locked</span>
-        </div>
-        <div class="panel-body">
-          <p class="text-muted mb-3">
-            Assigns classes to rooms and time intervals using candidate scores. Enforces strict hard constraints: zero room double-bookings, zero teacher overlaps, teacher availability compliance, capacity compliance, and multi-period duration intervals.
-          </p>
-
-          <!-- Scheduling Parameters -->
-          <div class="params-row mb-3" id="stage4ParamsBox">
-            <div class="form-group flex-1">
-              <label class="form-label" for="txtSchedulerSeed">Deterministic Seed</label>
-              <input type="number" id="txtSchedulerSeed" class="form-input font-mono" value="42" min="1" max="999999">
-            </div>
-            <div class="form-group flex-1 pt-4">
-              <label class="checkbox-container">
-                <input type="checkbox" id="chkEnableRepair" checked>
-                <span class="checkbox-label">
-                  <strong>1-Level Ejection Chain Repair</strong>
-                  <span class="checkbox-subtext">Displace blocking classes to relocate contested offerings.</span>
-                </span>
-              </label>
-            </div>
-          </div>
-
-          <!-- Scheduling Execution Action (When Ready) -->
-          <div class="run-stage-banner mb-3" id="bannerRunStage4">
-            <button class="btn btn-primary" id="btnExecuteStage4">Run Scheduling Algorithm</button>
-            <span class="text-muted text-xs ml-3">Model scoring approved. Ready to run scheduling solver.</span>
-          </div>
-
-          <!-- Scheduling Results Summary Display -->
-          <div class="prep-summary-box mb-3 hidden" id="stage4SummaryBox">
-            <div class="prep-stat-row">
-              <div class="prep-stat">
-                <span class="stat-caption">Classes Scheduled</span>
-                <span class="stat-figure font-mono text-success" id="s4ScheduledCount">—</span>
-              </div>
-              <div class="prep-stat">
-                <span class="stat-caption">Accuracy Rate</span>
-                <span class="stat-figure font-mono text-success font-bold" id="s4AccuracyRate">—</span>
-              </div>
-              <div class="prep-stat">
-                <span class="stat-caption">Precision Rate</span>
-                <span class="stat-figure font-mono text-accent font-bold" id="s4PrecisionRate">—</span>
-              </div>
-              <div class="prep-stat">
-                <span class="stat-caption">Completion Rate</span>
-                <span class="stat-figure font-mono font-bold" id="s4CompletionPct">—</span>
-              </div>
-              <div class="prep-stat">
-                <span class="stat-caption">Unassigned</span>
-                <span class="stat-figure font-mono" id="s4UnassignedCount">—</span>
-              </div>
-              <div class="prep-stat">
-                <span class="stat-caption">Soft Preference Cost</span>
-                <span class="stat-figure font-mono text-accent" id="s4SoftCost">—</span>
-              </div>
-              <div class="prep-stat">
-                <span class="stat-caption">Solve Runtime</span>
-                <span class="stat-figure font-mono" id="s4RuntimeSec">—</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Preview Schedule Table (Toggled) -->
-          <div class="prep-ledger-details hidden mb-3" id="s4DetailsContainer">
-            <h3 class="text-xs font-bold text-muted uppercase mb-2">Sample Schedule Assignments</h3>
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Class</th>
-                  <th>Course Name</th>
-                  <th>Teacher</th>
-                  <th>Room</th>
-                  <th>Day &amp; Time</th>
-                  <th>Duration</th>
-                </tr>
-              </thead>
-              <tbody id="s4SampleTbody"></tbody>
-            </table>
-          </div>
-
-          <!-- Mandatory Stage 4 Approval Options -->
-          <div class="approval-action-card hidden" id="approvalCardStage4">
-            <div class="action-info">
-              <strong>Schedule Generated — Awaiting Your Approval:</strong>
-              <span class="text-muted text-xs">Independent validation will not start until you review and explicitly approve the generated schedule.</span>
-            </div>
-            <div class="action-buttons-group">
-              <button class="btn btn-secondary btn-sm" id="btnReviewStage4">Review Generated Schedule</button>
-              <button class="btn btn-primary" id="btnApproveStage4">Approve &amp; Continue to Validation</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ================================================================
-           STAGE 5: INDEPENDENT VALIDATION PANEL
-           ================================================================ -->
-      <div class="stage-card locked mb-4" id="stageCard5">
-        <div class="panel-header">
-          <div>
-            <span class="stage-tag">Stage 5</span>
-            <h2 class="panel-title">Independent Validation Audit</h2>
-          </div>
-          <span class="stage-state-indicator" id="stage5StateIndicator">Locked</span>
-        </div>
-        <div class="panel-body">
-          <p class="text-muted mb-3">
-            Direct mathematical audit recomputing overlaps, capacity compliance, teacher availability, and fixed constraints from raw coordinates without relying on model assumptions.
-          </p>
-
-          <!-- Validation Execution Action (When Ready) -->
-          <div class="run-stage-banner mb-3" id="bannerRunStage5">
-            <button class="btn btn-primary" id="btnExecuteStage5">Run Independent Validation Audit</button>
-            <span class="text-muted text-xs ml-3">Generated schedule approved. Ready to run independent audit.</span>
-          </div>
-
-          <!-- Validation Report Grid -->
-          <div class="audit-certificate-grid mb-3 hidden" id="stage5AuditGrid"></div>
-
-          <!-- Student Conflict Notice -->
-          <div class="callout callout-info mb-3 hidden" id="s5StudentNotice">
-            <strong>Student-Level Conflict Notice:</strong>
-            <span class="text-xs text-muted ml-1" id="s5StudentNoticeText"></span>
-          </div>
-
-          <!-- Mandatory Stage 5 Approval Options -->
-          <div class="approval-action-card hidden" id="approvalCardStage5">
-            <div class="action-info">
-              <strong>Validation Finished — Awaiting Your Approval:</strong>
-              <span class="text-muted text-xs">Final timetable will not be published until you review the audit and explicitly approve finalisation.</span>
-            </div>
-            <div class="action-buttons-group">
-              <button class="btn btn-outline btn-sm" id="btnReturnToScheduling">Return to Scheduling</button>
-              <button class="btn btn-secondary btn-sm" id="btnReviewStage5">Review Validation Report</button>
-              <button class="btn btn-primary" id="btnApproveStage5">Approve &amp; Finalise Timetable</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ================================================================
-           STAGE 6: FINAL TIMETABLE PUBLISHING PANEL
-           ================================================================ -->
-      <div class="stage-card locked mb-4" id="stageCard6">
-        <div class="panel-header">
-          <div>
-            <span class="stage-tag">Stage 6</span>
-            <h2 class="panel-title">Final Timetable Published</h2>
-          </div>
-          <span class="stage-state-indicator" id="stage6StateIndicator">Locked</span>
-        </div>
-        <div class="panel-body">
-          <div class="final-success-box text-center py-4" id="stage6ContentBox">
-            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2" class="mb-2">
-              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-              <polyline points="22 4 12 14.01 9 11.01"/>
+      <!-- Hero Multi-File Drag-and-Drop Zone -->
+      <div class="hero-dropzone" id="multiDropZone">
+        <input type="file" id="multiFileInput" multiple accept=".csv" class="dropzone-input" aria-label="Upload multiple CSV files">
+        <div class="dropzone-content">
+          <div class="dropzone-icon-circle">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
             </svg>
-            <h3 class="font-bold text-lg text-success">Timetable Finalised &amp; Validated with Zero Collisions</h3>
-            <p class="text-muted text-xs mt-1 mb-4">
-              All 6 stages completed and approved. 36/36 class offerings scheduled with 100% hard-constraint compliance.
+          </div>
+          <div class="dropzone-text-group">
+            <h3 class="dropzone-headline">Drag &amp; drop all 6 university CSV files here</h3>
+            <p class="dropzone-subline">
+              Or <span class="dropzone-browse-link">browse files on your computer</span> to upload at once.
             </p>
-            <div class="action-buttons-group justify-center">
-              <button class="btn btn-primary" id="btnGoToTimetableCalendar">
-                View Weekly Timetable Calendar
-              </button>
-              <a href="#" class="btn btn-secondary" id="btnDownloadFinalCSV" download="timetable.csv">
-                Download Final CSV
-              </a>
+            <span class="dropzone-hint">
+              Accepts <code>classes.csv</code>, <code>teachers.csv</code>, <code>rooms.csv</code>, <code>time_slots.csv</code>, <code>teacher_availability.csv</code>, and <code>course_requirements.csv</code>
+            </span>
+          </div>
+        </div>
+        <div class="dropzone-counter hidden" id="dropZoneCounter">
+          <span class="counter-pill" id="dropZoneCounterPill">0 / 6 Files Ready</span>
+        </div>
+      </div>
+
+      <!-- 6 Human-Friendly Dataset Cards Grid -->
+      <div class="datasets-grid-header">
+        <h2 class="section-title">Required Institutional Datasets</h2>
+        <span class="section-hint">Upload each file individually or download blank templates to get started</span>
+      </div>
+
+      <div class="datasets-grid">
+        <!-- 1. Courses & Subjects -->
+        <div class="dataset-card" id="card-classes">
+          <div class="card-icon-banner">
+            <div class="card-avatar avatar-courses">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                <line x1="9" y1="7" x2="15" y2="7"/>
+                <line x1="9" y1="11" x2="13" y2="11"/>
+              </svg>
+            </div>
+            <div class="card-title-group">
+              <h3 class="card-title">Courses &amp; Subjects</h3>
+              <span class="card-filename font-mono">classes.csv</span>
             </div>
           </div>
+          <p class="card-desc">Course titles, academic codes, departments, student enrollments, and teaching assignments.</p>
+          <div class="card-status-row">
+            <span class="badge badge-neutral" id="badge-classes">Waiting for upload</span>
+          </div>
+          <div class="card-actions">
+            <label class="btn btn-sm btn-secondary file-upload-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Upload File
+              <input type="file" accept=".csv" class="hidden-file-input" data-filename="classes.csv">
+            </label>
+            <a href="/api/templates/classes.csv" download="classes.csv" class="btn btn-sm btn-ghost card-template-link" title="Download template">Template</a>
+          </div>
+        </div>
+
+        <!-- 2. Faculty & Teachers -->
+        <div class="dataset-card" id="card-teachers">
+          <div class="card-icon-banner">
+            <div class="card-avatar avatar-faculty">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+            </div>
+            <div class="card-title-group">
+              <h3 class="card-title">Faculty &amp; Instructors</h3>
+              <span class="card-filename font-mono">teachers.csv</span>
+            </div>
+          </div>
+          <p class="card-desc">Instructor full names, faculty designations, and academic department affiliations.</p>
+          <div class="card-status-row">
+            <span class="badge badge-neutral" id="badge-teachers">Waiting for upload</span>
+          </div>
+          <div class="card-actions">
+            <label class="btn btn-sm btn-secondary file-upload-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Upload File
+              <input type="file" accept=".csv" class="hidden-file-input" data-filename="teachers.csv">
+            </label>
+            <a href="/api/templates/teachers.csv" download="teachers.csv" class="btn btn-sm btn-ghost card-template-link" title="Download template">Template</a>
+          </div>
+        </div>
+
+        <!-- 3. Classrooms & Labs -->
+        <div class="dataset-card" id="card-rooms">
+          <div class="card-icon-banner">
+            <div class="card-avatar avatar-rooms">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="4" y="2" width="16" height="20" rx="2" ry="2"/>
+                <line x1="9" y1="22" x2="9" y2="22.01"/>
+                <path d="M9 10h6"/>
+                <path d="M9 14h6"/>
+              </svg>
+            </div>
+            <div class="card-title-group">
+              <h3 class="card-title">Classrooms &amp; Labs</h3>
+              <span class="card-filename font-mono">rooms.csv</span>
+            </div>
+          </div>
+          <p class="card-desc">Classroom identifiers, room names, campus buildings, and certified seating capacities.</p>
+          <div class="card-status-row">
+            <span class="badge badge-neutral" id="badge-rooms">Waiting for upload</span>
+          </div>
+          <div class="card-actions">
+            <label class="btn btn-sm btn-secondary file-upload-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Upload File
+              <input type="file" accept=".csv" class="hidden-file-input" data-filename="rooms.csv">
+            </label>
+            <a href="/api/templates/rooms.csv" download="rooms.csv" class="btn btn-sm btn-ghost card-template-link" title="Download template">Template</a>
+          </div>
+        </div>
+
+        <!-- 4. Bell Schedule / Time Slots -->
+        <div class="dataset-card" id="card-time_slots">
+          <div class="card-icon-banner">
+            <div class="card-avatar avatar-slots">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+              </svg>
+            </div>
+            <div class="card-title-group">
+              <h3 class="card-title">Bell Schedule &amp; Slots</h3>
+              <span class="card-filename font-mono">time_slots.csv</span>
+            </div>
+          </div>
+          <p class="card-desc">Weekly teaching days, period start times, and period intervals (e.g., 08:30 – 17:30).</p>
+          <div class="card-status-row">
+            <span class="badge badge-neutral" id="badge-time_slots">Waiting for upload</span>
+          </div>
+          <div class="card-actions">
+            <label class="btn btn-sm btn-secondary file-upload-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Upload File
+              <input type="file" accept=".csv" class="hidden-file-input" data-filename="time_slots.csv">
+            </label>
+            <a href="/api/templates/time_slots.csv" download="time_slots.csv" class="btn btn-sm btn-ghost card-template-link" title="Download template">Template</a>
+          </div>
+        </div>
+
+        <!-- 5. Teacher Availability Matrix -->
+        <div class="dataset-card" id="card-teacher_availability">
+          <div class="card-icon-banner">
+            <div class="card-avatar avatar-avail">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 11l3 3L22 4"/>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+              </svg>
+            </div>
+            <div class="card-title-group">
+              <h3 class="card-title">Teacher Availability</h3>
+              <span class="card-filename font-mono">teacher_availability.csv</span>
+            </div>
+          </div>
+          <p class="card-desc">Instructor weekly availability matrix per time slot to prevent scheduling on off-duty periods.</p>
+          <div class="card-status-row">
+            <span class="badge badge-neutral" id="badge-teacher_availability">Waiting for upload</span>
+          </div>
+          <div class="card-actions">
+            <label class="btn btn-sm btn-secondary file-upload-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Upload File
+              <input type="file" accept=".csv" class="hidden-file-input" data-filename="teacher_availability.csv">
+            </label>
+            <a href="/api/templates/teacher_availability.csv" download="teacher_availability.csv" class="btn btn-sm btn-ghost card-template-link" title="Download template">Template</a>
+          </div>
+        </div>
+
+        <!-- 6. Special Course Preferences -->
+        <div class="dataset-card" id="card-course_requirements">
+          <div class="card-icon-banner">
+            <div class="card-avatar avatar-prefs">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+              </svg>
+            </div>
+            <div class="card-title-group">
+              <h3 class="card-title">Course Preferences</h3>
+              <span class="card-filename font-mono">course_requirements.csv</span>
+            </div>
+          </div>
+          <p class="card-desc">Allowed teaching days, preferred daylight hours, and dedicated laboratory / fixed room assignments.</p>
+          <div class="card-status-row">
+            <span class="badge badge-neutral" id="badge-course_requirements">Waiting for upload</span>
+          </div>
+          <div class="card-actions">
+            <label class="btn btn-sm btn-secondary file-upload-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Upload File
+              <input type="file" accept=".csv" class="hidden-file-input" data-filename="course_requirements.csv">
+            </label>
+            <a href="/api/templates/course_requirements.csv" download="course_requirements.csv" class="btn btn-sm btn-ghost card-template-link" title="Download template">Template</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Single Primary Action Generation Dock -->
+      <div class="generation-dock">
+        <div class="dock-options">
+          <div class="dock-setting-group">
+            <label for="selectModelMode" class="dock-label">AI Optimization Engine</label>
+            <select id="selectModelMode" class="form-select dock-select">
+              <option value="random_forest" selected>Random Forest AI (Balanced Weights) • Recommended</option>
+              <option value="xgboost">XGBoost (LambdaMART Pairwise Ranking)</option>
+              <option value="baseline">Greedy Heuristic Baseline</option>
+            </select>
+          </div>
+
+          <label class="checkbox-container dock-auto-toggle">
+            <input type="checkbox" id="chkAutoRunOnUpload" checked>
+            <span class="checkbox-label">
+              <strong>Auto-generate immediately on file upload</strong>
+              <span class="checkbox-subtext">Runs entire pipeline with 0 permission prompts</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="dock-action-group">
+          <button class="btn btn-primary btn-hero-generate" id="btnAutoGenerateTimetable" disabled>
+            <span class="btn-sparkle">✨</span>
+            <span class="btn-generate-text">Generate Optimized Timetable</span>
+          </button>
         </div>
       </div>
 
     </section>
 
     <!-- ====================================================================
-         SECTION 2: TIMETABLE VIEW
-         Weekly Calendar & Filterable Table
+         VIEW C: TIMETABLE DASHBOARD (Human-Friendly Academic Perspectives)
          ==================================================================== -->
     <section class="module-view hidden" id="viewTimetable">
-      <div class="panel mb-4">
-        <div class="panel-header">
-          <div class="flex-align-center gap-3">
-            <h2 class="panel-title">Weekly Timetable Calendar</h2>
-            <span class="badge badge-success" id="timetableActiveBadge">Validated Schedule</span>
+
+      <!-- Executive KPI Metrics Summary Bar -->
+      <div class="kpi-summary-bar">
+        <div class="kpi-card">
+          <div class="kpi-icon-wrap kpi-success">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <div class="kpi-content">
+            <span class="kpi-label">Classes Scheduled</span>
+            <span class="kpi-value" id="kpiScheduled">— / — (100%)</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon-wrap kpi-emerald">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <div class="kpi-content">
+            <span class="kpi-label">Hard Constraints</span>
+            <span class="kpi-value text-success" id="kpiConflicts">0 Conflicts • Perfect</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon-wrap kpi-indigo">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div class="kpi-content">
+            <span class="kpi-label">Resources Engaged</span>
+            <span class="kpi-value" id="kpiResources">— Faculty • — Rooms</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon-wrap kpi-amber">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <div class="kpi-content">
+            <span class="kpi-label">Optimization Speed</span>
+            <span class="kpi-value" id="kpiSpeed">0.82s Solve Time</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Timetable Workspace Master Panel -->
+      <div class="panel timetable-workspace-panel mb-4">
+        
+        <!-- Perspective Switcher Navigation Pills -->
+        <div class="perspective-header">
+          <div class="perspective-pills" role="tablist">
+            <button class="pill-btn active" id="btnPerspectiveMatrix" data-perspective="matrix">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+              Session Matrix (Institutional)
+            </button>
+            <button class="pill-btn" id="btnPerspectiveMaster" data-perspective="master">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              Weekly Columns
+            </button>
+            <button class="pill-btn" id="btnPerspectiveTeacher" data-perspective="teacher">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              Teacher Schedule
+            </button>
+            <button class="pill-btn" id="btnPerspectiveRoom" data-perspective="room">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><line x1="9" y1="22" x2="9" y2="22.01"/><path d="M9 10h6"/><path d="M9 14h6"/></svg>
+              Classroom Occupancy
+            </button>
+            <button class="pill-btn" id="btnPerspectiveDept" data-perspective="dept">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              Department View
+            </button>
+            <button class="pill-btn" id="btnPerspectiveTable" data-perspective="table">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+              Master Table
+            </button>
           </div>
 
-          <div class="filter-controls">
-            <select class="form-select" id="filterDay">
-              <option value="ALL">All Days (Mon–Fri)</option>
+          <!-- Action Buttons: Preferences, Export & Print -->
+          <div class="workspace-actions">
+            <button class="btn btn-sm btn-secondary" id="btnToggleCustomPreferences" title="Customize class limits, lunch break, and preferred rooms">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              Choices &amp; Limits
+            </button>
+            <button class="btn btn-sm btn-ghost text-error" id="btnStartOver" title="Clear current schedule and upload new files">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+              New Upload
+            </button>
+
+            <button class="btn btn-sm btn-outline" id="btnPrintTimetable" title="Print physical timetable or save as clean PDF">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              Print / PDF
+            </button>
+
+            <a href="/api/export-csv" class="btn btn-sm btn-primary" id="btnTimetableDownloadCSV" download="timetable.csv">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export CSV
+            </a>
+          </div>
+        </div>
+
+        <!-- Section-Wise Multi-Cohort Control Toolbar -->
+        <div class="section-toolbar-row" id="sectionToolbarRow">
+          <div class="section-selector-container">
+            <span class="section-label-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </span>
+            <label for="selectActiveSection" class="section-toolbar-label">Active Section:</label>
+            <select id="selectActiveSection" class="form-select section-select-dropdown" aria-label="Select Active Section">
+              <option value="ALL">🌐 All Sections (Global Unified Master)</option>
+            </select>
+          </div>
+          <div class="section-toolbar-actions">
+            <button class="btn btn-sm btn-secondary" id="btnOpenSectionModal" title="Manage sections, student strength, and subjects">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+              Manage Sections &amp; Subjects
+            </button>
+            <button class="btn btn-sm btn-outline" id="btnOpenLedgerModal" title="Inspect global room &amp; teacher occupancy registry">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              Global Lock Ledger
+              <span class="badge badge-success badge-pill font-mono" id="badgeLedgerCollisions" style="font-size:10px; margin-left:4px;">0 Conflicts</span>
+            </button>
+            <button class="btn btn-sm btn-accent" id="btnGenerateSection" title="Generate timetable for active section only with global locking">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              Generate Section
+            </button>
+            <button class="btn btn-sm btn-primary" id="btnGenerateAllSections" title="Solve and generate all sections with cumulative room/teacher locks">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+              Generate All Sections
+            </button>
+          </div>
+        </div>
+
+        <!-- Expandable User Choices & Constraints Panel -->
+        <div class="custom-choices-card hidden" id="customChoicesCard">
+          <div class="choices-card-header">
+            <div class="flex-align-center gap-2">
+              <span class="badge badge-accent">User Customization</span>
+              <h3 class="font-bold text-main" style="font-size: 14px;">Custom Academic Preferences &amp; Session Rules</h3>
+            </div>
+            <button class="btn btn-xs btn-ghost" id="btnCloseCustomChoices">✕ Close</button>
+          </div>
+          <div class="choices-card-body">
+            <div class="choices-grid">
+              <!-- Choice 1: Monday Class Cap -->
+              <div class="choice-group">
+                <label class="choice-label" for="customMondayLimit">
+                  <strong>Monday Class Cap</strong>
+                  <span class="choice-hint">How many classes do you want on Monday?</span>
+                </label>
+                <select class="form-select" id="customMondayLimit">
+                  <option value="ALL">Auto / Balanced Across Week</option>
+                  <option value="3">Max 3 Classes on Monday</option>
+                  <option value="4">Max 4 Classes on Monday</option>
+                  <option value="5" selected>Max 5 Classes on Monday</option>
+                  <option value="6">Max 6 Classes on Monday</option>
+                </select>
+              </div>
+
+              <!-- Choice 2: Mid-day Break Duration -->
+              <div class="choice-group">
+                <label class="choice-label" for="customBreakDuration">
+                  <strong>Mid-Day Break / Recess</strong>
+                  <span class="choice-hint">How many hours break in the middle of the day?</span>
+                </label>
+                <select class="form-select" id="customBreakDuration">
+                  <option value="0">No Mid-Day Break (Continuous)</option>
+                  <option value="30">30 Minutes Break</option>
+                  <option value="45">45 Minutes Break</option>
+                  <option value="60" selected>1 Hour Lunch Break</option>
+                  <option value="90">1.5 Hours Break</option>
+                  <option value="120">2 Hours Long Break</option>
+                </select>
+              </div>
+
+              <!-- Choice 3: Mid-Day Break Window -->
+              <div class="choice-group">
+                <label class="choice-label" for="customBreakWindow">
+                  <strong>Break Time Window</strong>
+                  <span class="choice-hint">Select the interval for lunch / mid-day break</span>
+                </label>
+                <select class="form-select" id="customBreakWindow">
+                  <option value="12:00" selected>12:00 PM – 01:00 PM (Between Sessions 4 &amp; 5)</option>
+                  <option value="13:00">01:00 PM – 02:00 PM (Between Sessions 5 &amp; 6)</option>
+                  <option value="11:00">11:00 AM – 12:00 PM (Early Recess)</option>
+                </select>
+              </div>
+
+              <!-- Choice 4: Classroom Choice Selector -->
+              <div class="choice-group">
+                <label class="choice-label">
+                  <strong>Preferred Classroom Allocation</strong>
+                  <span class="choice-hint">Choose which classroom to allocate for a course</span>
+                </label>
+                <div class="flex-align-center gap-2">
+                  <select class="form-select" id="customCourseChoice" style="flex: 1.2;">
+                    <option value="">Select Course...</option>
+                  </select>
+                  <select class="form-select" id="customRoomChoice" style="flex: 1;">
+                    <option value="">Select Classroom...</option>
+                  </select>
+                  <button class="btn btn-sm btn-outline" id="btnAddRoomChoice">+ Assign</button>
+                </div>
+                <div class="selected-room-chips mt-2" id="selectedRoomChips"></div>
+              </div>
+            </div>
+
+            <div class="choices-card-footer mt-3">
+              <button class="btn btn-primary" id="btnApplyChoicesAndReoptimize">
+                ⚡ Apply Choices &amp; Re-Optimize Timetable
+              </button>
+              <span class="text-xs text-muted ml-3">Re-computes constraint satisfaction respecting your custom rules.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Calendar Date-wise, Week-wise, Month-wise Navigation Toolbar -->
+        <div class="calendar-timeline-toolbar">
+          <div class="timeline-view-modes" role="tablist">
+            <button class="mode-tab-btn" id="btnModeDatewise" data-mode="datewise">
+              <span class="mode-icon">📅</span> Date-wise (Day)
+            </button>
+            <button class="mode-tab-btn active" id="btnModeWeekwise" data-mode="weekwise">
+              <span class="mode-icon">📆</span> Week-wise (Week)
+            </button>
+            <button class="mode-tab-btn" id="btnModeMonthwise" data-mode="monthwise">
+              <span class="mode-icon">🗓️</span> Month-wise (Month)
+            </button>
+          </div>
+
+          <div class="timeline-nav-group">
+            <div class="timeline-arrows">
+              <button class="btn btn-sm btn-outline nav-arrow-btn" id="btnDatePrev" title="Previous Date / Week / Month">
+                ‹
+              </button>
+              <button class="btn btn-sm btn-secondary nav-today-btn" id="btnDateToday">
+                Today
+              </button>
+              <button class="btn btn-sm btn-outline nav-arrow-btn" id="btnDateNext" title="Next Date / Week / Month">
+                ›
+              </button>
+            </div>
+            
+            <div class="current-date-badge">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span class="current-date-title" id="calendarDateDisplay">Week of Nov 09 – Nov 13, 2026</span>
+            </div>
+
+            <div class="date-picker-direct">
+              <input type="date" id="calendarDatePicker" class="form-input form-input-sm date-input" value="2026-11-09">
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Filter Controls Bar -->
+        <div class="timetable-filter-bar">
+          <div class="filter-item">
+            <label class="filter-label" for="filterDay">Day of Week</label>
+            <select class="form-select filter-select" id="filterDay">
+              <option value="ALL">All Days (Monday – Friday)</option>
               <option value="Monday">Monday</option>
               <option value="Tuesday">Tuesday</option>
               <option value="Wednesday">Wednesday</option>
               <option value="Thursday">Thursday</option>
               <option value="Friday">Friday</option>
             </select>
+          </div>
 
-            <select class="form-select" id="filterTeacher">
-              <option value="ALL">All Teachers</option>
+          <div class="filter-item">
+            <label class="filter-label" for="filterTeacher">Faculty Member</label>
+            <select class="form-select filter-select" id="filterTeacher">
+              <option value="ALL">All Faculty Members</option>
             </select>
+          </div>
 
-            <select class="form-select" id="filterRoom">
-              <option value="ALL">All Rooms</option>
+          <div class="filter-item">
+            <label class="filter-label" for="filterRoom">Classroom / Lab</label>
+            <select class="form-select filter-select" id="filterRoom">
+              <option value="ALL">All Classrooms &amp; Labs</option>
             </select>
+          </div>
 
-            <select class="form-select" id="filterDept">
+          <div class="filter-item">
+            <label class="filter-label" for="filterDept">Department</label>
+            <select class="form-select filter-select" id="filterDept">
               <option value="ALL">All Departments</option>
             </select>
+          </div>
 
-            <input type="text" class="form-input" id="searchTimetable" placeholder="Search course, teacher, room..." style="width: 220px;">
-
-            <div class="btn-group">
-              <button class="btn btn-sm btn-secondary active" id="btnToggleCalendar">Calendar</button>
-              <button class="btn btn-sm btn-secondary" id="btnToggleTable">Table</button>
+          <div class="filter-item search-filter-item">
+            <label class="filter-label" for="searchTimetable">Search Schedule</label>
+            <div class="search-input-wrap">
+              <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" class="form-input search-input" id="searchTimetable" placeholder="Search subject, teacher, room...">
             </div>
-
-            <a href="#" class="btn btn-sm btn-primary" id="btnTimetableDownloadCSV" download="timetable.csv">
-              Download CSV
-            </a>
           </div>
         </div>
-      </div>
 
-      <!-- Weekly Calendar View -->
-      <div class="calendar-container" id="containerCalendar">
-        <div class="calendar-grid" id="calendarGrid"></div>
-      </div>
+        <!-- 0. Institutional Session Matrix Perspective (Matches Exact Screenshot) -->
+        <div class="perspective-content active" id="containerSessionMatrix">
+          <!-- Top bar with Show entries & Search -->
+          <div class="session-matrix-controls-bar">
+            <div class="entries-select-wrap">
+              <label for="matrixEntriesSelect" class="text-sm text-body">Show</label>
+              <select id="matrixEntriesSelect" class="form-select form-select-sm entries-select">
+                <option value="5">5</option>
+                <option value="10" selected>10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="ALL">All</option>
+              </select>
+              <span class="text-sm text-body">entries</span>
+            </div>
 
-      <!-- Searchable Table View -->
-      <div class="panel hidden" id="containerTable">
-        <div class="panel-body p-0">
+            <div class="matrix-filter-legend">
+              <span class="matrix-legend-tag"><span class="matrix-legend-dot"></span> Theory &amp; Lab Sessions</span>
+              <span class="matrix-legend-tip">💡 Hover cursor over any session cell to inspect Faculty &amp; Course details</span>
+            </div>
+
+            <div class="matrix-search-wrap">
+              <label for="matrixSearchInput" class="text-sm text-body">Search:</label>
+              <input type="text" id="matrixSearchInput" class="form-input form-input-sm matrix-search-box" placeholder="Filter subjects, teachers, rooms...">
+            </div>
+          </div>
+
+          <!-- Institutional Session Matrix Table (Clean layout matching image) -->
+          <div class="table-responsive matrix-table-wrapper">
+            <table class="session-matrix-table" id="sessionMatrixTable">
+              <thead>
+                <tr id="matrixTableHeaderRow">
+                  <th class="col-sl" style="width: 55px;">Sl.No <span class="sort-icon">⇅</span></th>
+                  <th class="col-date" style="width: 105px;">Date <span class="sort-icon">⇅</span></th>
+                  <th class="col-day" style="width: 100px;">Day <span class="sort-icon">⇅</span></th>
+                  <!-- Dynamic session column headers (Session 1..10) -->
+                </tr>
+              </thead>
+              <tbody id="sessionMatrixTableBody">
+                <!-- Dynamically populated rows -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Bottom Pagination and Info Bar -->
+          <div class="matrix-bottom-bar">
+            <div class="matrix-info-text" id="matrixPaginationInfo">Showing 1 to 10 of 10 entries</div>
+            <div class="matrix-pagination-controls" id="matrixPaginationControls">
+              <!-- Dynamically populated buttons: Previous 1 2 3 Next -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 1A. Date-wise (Single Day) View -->
+        <div class="perspective-content hidden" id="containerDatewise">
+          <div class="datewise-hero" id="datewiseHero">
+            <div class="datewise-hero-badge" id="datewiseHeroBadge">Date-wise Schedule</div>
+            <h3 class="datewise-hero-title" id="datewiseHeroTitle">Monday, 09 November 2026</h3>
+            <p class="datewise-hero-meta" id="datewiseHeroMeta">7 Offerings Scheduled • 100% Conflict-Free</p>
+          </div>
+          <div class="datewise-timeline" id="datewiseTimeline">
+            <!-- Hourly / chronological cards -->
+          </div>
+        </div>
+
+        <!-- 1B. Weekly Master Calendar Perspective -->
+        <div class="perspective-content hidden" id="containerCalendar">
+          <div class="calendar-container">
+            <div class="calendar-grid" id="calendarGrid">
+              <!-- Dynamically populated 5 day columns with time rows -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 1C. Month-wise View -->
+        <div class="perspective-content hidden" id="containerMonthwise">
+          <div class="monthwise-header">
+            <div class="monthwise-title-wrap">
+              <h3 class="monthwise-title" id="monthwiseTitle">November 2026 Academic Calendar</h3>
+              <span class="text-xs text-muted">Click any date cell to view that day's complete schedule</span>
+            </div>
+            <div class="monthwise-legend">
+              <span class="legend-chip"><span class="legend-dot dot-class"></span> Classes Scheduled</span>
+              <span class="legend-chip"><span class="legend-dot dot-weekend"></span> Weekend</span>
+            </div>
+          </div>
+          <div class="monthwise-grid" id="monthwiseGrid">
+            <!-- 7 column month calendar grid -->
+          </div>
+        </div>
+
+        <!-- 2. Teacher Personal Schedule Perspective -->
+        <div class="perspective-content hidden" id="containerTeacher">
+          <div class="perspective-personal-hero" id="teacherPerspectiveHero">
+            <div class="personal-hero-avatar">👨‍🏫</div>
+            <div class="personal-hero-text">
+              <h3 class="personal-hero-name" id="teacherHeroName">Select a Faculty Member</h3>
+              <p class="personal-hero-meta" id="teacherHeroMeta">Choose a teacher from the dropdown above to view their personal weekly agenda.</p>
+            </div>
+          </div>
+          <div class="teacher-schedule-grid" id="teacherScheduleGrid"></div>
+        </div>
+
+        <!-- 3. Classroom Occupancy Perspective -->
+        <div class="perspective-content hidden" id="containerRoom">
+          <div class="perspective-personal-hero" id="roomPerspectiveHero">
+            <div class="personal-hero-avatar">🏛️</div>
+            <div class="personal-hero-text">
+              <h3 class="personal-hero-name" id="roomHeroName">Select a Classroom</h3>
+              <p class="personal-hero-meta" id="roomHeroMeta">Choose a room from the dropdown above to inspect room utilization and capacity.</p>
+            </div>
+          </div>
+          <div class="room-schedule-grid" id="roomScheduleGrid"></div>
+        </div>
+
+        <!-- 4. Department View Perspective -->
+        <div class="perspective-content hidden" id="containerDept">
+          <div class="dept-summary-cards" id="deptSummaryCards"></div>
+          <div class="dept-schedule-grid" id="deptScheduleGrid"></div>
+        </div>
+
+        <!-- 5. Searchable Data Table Perspective -->
+        <div class="perspective-content hidden" id="containerTable">
           <div class="table-responsive">
             <table class="data-table" id="timetableDataTable">
               <thead>
                 <tr>
-                  <th>Class ID</th>
-                  <th>Course</th>
-                  <th>Department</th>
-                  <th>Teacher</th>
-                  <th>Room</th>
-                  <th>Building</th>
-                  <th>Day</th>
-                  <th>Time Interval</th>
-                  <th>Duration</th>
-                  <th>Size / Cap</th>
-                  <th>AI Score</th>
+                  <th style="width: 16%;">Date &amp; Day</th>
+                  <th style="width: 26%;">Course Offering &amp; Subject</th>
+                  <th style="width: 18%;">Faculty Instructor</th>
+                  <th style="width: 18%;">Classroom &amp; Building</th>
+                  <th style="width: 14%;">Time Window</th>
+                  <th style="width: 8%;">Duration</th>
                 </tr>
               </thead>
-              <tbody id="timetableTableBody"></tbody>
+              <tbody id="timetableTableBody">
+                <!-- Dynamically populated -->
+              </tbody>
             </table>
           </div>
         </div>
+
       </div>
     </section>
 
     <!-- ====================================================================
-         SECTION 3: RESULTS & COMPARISON
+         VIEW D: MULTI-MODEL AI BENCHMARK RESULTS
          ==================================================================== -->
     <section class="module-view hidden" id="viewResults">
       <div class="panel mb-4">
         <div class="panel-header">
           <div>
-            <h2 class="panel-title">Multi-Model Performance Comparison</h2>
+            <h2 class="panel-title">Multi-Model Performance Comparison Matrix</h2>
             <p class="text-muted text-xs mt-1">
-              Comparison across Greedy Baseline, Random Forest-Guided, and XGBoost-Guided scheduling on the same preprocessed dataset.
+              Rigorous comparative benchmarking across Greedy Baseline, Random Forest-Guided, and XGBoost-Guided scheduling on the verified academic dataset.
             </p>
           </div>
         </div>
         <div class="panel-body p-0">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Scheduling Method</th>
-                <th>Total Classes</th>
-                <th>Scheduled</th>
-                <th>Accuracy Rate</th>
-                <th>Precision Rate</th>
-                <th>Completion %</th>
-                <th>Room Collisions</th>
-                <th>Teacher Overlaps</th>
-                <th>Teacher Availability</th>
-                <th>Capacity Deficits</th>
-                <th>Soft Cost</th>
-                <th>Solve Time</th>
-              </tr>
-            </thead>
-            <tbody id="comparisonTableBody"></tbody>
-          </table>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Scheduling Engine</th>
+                  <th>Total Classes</th>
+                  <th>Scheduled</th>
+                  <th>Completion %</th>
+                  <th>Accuracy Rate</th>
+                  <th>Precision Rate</th>
+                  <th>Room Collisions</th>
+                  <th>Teacher Overlaps</th>
+                  <th>Teacher Availability</th>
+                  <th>Capacity Deficits</th>
+                  <th>Solve Time</th>
+                </tr>
+              </thead>
+              <tbody id="comparisonTableBody">
+                <!-- Populated via /api/results -->
+              </tbody>
+            </table>
+          </div>
         </div>
         <div class="panel-footer">
           <span class="text-muted text-xs">
-            Selection criteria: 1. Strict zero hard collisions (Room=0, Teacher=0, Availability=0) → 2. Maximum scheduled classes → 3. Full room capacity compliance → 4. Lowest soft preference penalty → 5. Shortest runtime.
+            Selection Criteria: 1. Strict zero hard collisions (Room=0, Teacher=0, Availability=0) → 2. Complete scheduling (100%) → 3. Zero capacity deficits → 4. Lowest soft preference penalty → 5. Fastest execution runtime.
           </span>
         </div>
       </div>
     </section>
 
   </main>
+
+  <!-- ====================================================================
+       VIEW B: SMOOTH AUTOMATED PROCESSING OVERLAY (Invisible Backend)
+       ==================================================================== -->
+  <div class="auto-gen-overlay hidden" id="autoGenProgressOverlay" role="dialog" aria-modal="true" aria-labelledby="autoGenTitle">
+    <div class="auto-gen-modal">
+      <div class="loader-spinner-wrap">
+        <div class="loader-ring"></div>
+        <div class="loader-core-icon">⚡</div>
+      </div>
+      <h3 class="auto-gen-modal-title" id="autoGenTitle">Generating Complete University Timetable</h3>
+      <p class="auto-gen-modal-subtitle" id="autoGenStatusText">Ingesting &amp; auditing academic dataset records...</p>
+      
+      <!-- Progress Bar Track -->
+      <div class="loader-progress-track">
+        <div class="loader-progress-bar" id="autoGenProgressBar"></div>
+      </div>
+
+      <div class="loader-steps-ticker">
+        <div class="ticker-step active" id="tickerStep1">✓ Audit Data</div>
+        <div class="ticker-step" id="tickerStep2">• AI Suitability</div>
+        <div class="ticker-step" id="tickerStep3">• Solve Constraints</div>
+        <div class="ticker-step" id="tickerStep4">• Validate 0 Collisions</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Cursor Hover Tooltip for Session Matrix (Matches Screenshot) -->
+  <div class="matrix-hover-tooltip hidden" id="matrixHoverTooltip" role="tooltip">
+    <div class="tt-arrow-down" id="ttArrow"></div>
+    <div class="tt-inner">
+      <div class="tt-course-box">
+        <span class="tt-key">Course Name:</span>
+        <span class="tt-val-course" id="ttCourseName">Design Project-I (E1ITA 306) (Theory)</span>
+      </div>
+      <div class="tt-faculty-box">
+        <span class="tt-key">Faculty Name:</span>
+        <span class="tt-val-faculty" id="ttFacultyName">DR. RAJESH E</span>
+      </div>
+      <div class="tt-meta-box" id="ttMetaBox">
+        <span class="tt-pill-badge" id="ttSectionPill">👥 All Sections</span>
+        <span class="tt-pill-badge" id="ttRoomPill">🏛️ Room 302 (LT 710)</span>
+        <span class="tt-pill-badge" id="ttTimePill">⏰ 09:00 - 10:00 AM</span>
+        <span class="tt-pill-badge" id="ttDeptPill">🎓 Computer Science</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL: SECTION MANAGEMENT & SUBJECT CONFIGURATOR
+       ==================================================================== -->
+  <div class="studio-modal-backdrop hidden" id="modalSectionManager" role="dialog" aria-modal="true" aria-labelledby="secModalTitle">
+    <div class="studio-modal-dialog studio-modal-lg">
+      <div class="studio-modal-header">
+        <div class="flex-align-center gap-2">
+          <div class="modal-header-icon">👥</div>
+          <div>
+            <h3 class="studio-modal-title" id="secModalTitle">Section Management &amp; Subject Configurator</h3>
+            <p class="studio-modal-subtitle">Configure cohorts, student strength, course offerings, and weekly hours</p>
+          </div>
+        </div>
+        <button class="btn btn-xs btn-ghost btn-close-modal" id="btnCloseSectionModal" aria-label="Close modal">✕</button>
+      </div>
+
+      <div class="studio-modal-body section-manager-layout">
+        <!-- Sidebar: Sections List -->
+        <div class="section-sidebar">
+          <div class="section-sidebar-header">
+            <span class="sidebar-title">Registered Sections</span>
+            <button class="btn btn-xs btn-primary" id="btnAddNewSection">+ New</button>
+          </div>
+          <div class="section-list-items" id="sectionListContainer">
+            <!-- Dynamic list of section cards -->
+          </div>
+        </div>
+
+        <!-- Main Content: Active Section Editor -->
+        <div class="section-editor-pane" id="sectionEditorPane">
+          <div class="section-details-form">
+            <div class="form-row-grid">
+              <div class="form-group" style="grid-column: span 2;">
+                <label class="form-label" for="editSectionName">Section / Cohort Name</label>
+                <input type="text" id="editSectionName" class="form-input" placeholder="e.g. B.Tech IT Core - Section A">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="editSectionDegree">Degree</label>
+                <input type="text" id="editSectionDegree" class="form-input" placeholder="e.g. B.Tech">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="editSectionBranch">Branch</label>
+                <input type="text" id="editSectionBranch" class="form-input" placeholder="e.g. Information Technology">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="editSectionSemester">Semester</label>
+                <input type="text" id="editSectionSemester" class="form-input" placeholder="e.g. 5th Semester">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="editSectionStrength">Student Strength</label>
+                <input type="number" id="editSectionStrength" class="form-input font-mono" min="1" max="500" placeholder="60">
+              </div>
+            </div>
+          </div>
+
+          <!-- Subject & Weekly Hour Configurator Table -->
+          <div class="subject-config-section">
+            <div class="subject-config-header">
+              <div>
+                <h4 class="font-bold text-main" style="font-size: 13.5px;">Weekly Subject &amp; Class Configurator</h4>
+                <p class="text-xs text-muted">Define weekly hours and assign faculty &amp; preferred rooms (Theory = 1h slots, Lab = 2h blocks)</p>
+              </div>
+              <button class="btn btn-xs btn-secondary" id="btnAddSubjectRow">+ Add Subject</button>
+            </div>
+
+            <div class="table-container subject-table-wrap">
+              <table class="table subject-config-table">
+                <thead>
+                  <tr>
+                    <th style="width: 90px;">Code</th>
+                    <th>Subject Name</th>
+                    <th style="width: 105px;">Type</th>
+                    <th style="width: 75px;">Hrs/Wk</th>
+                    <th style="width: 160px;">Assigned Teacher</th>
+                    <th style="width: 140px;">Preferred Room</th>
+                    <th style="width: 40px;"></th>
+                  </tr>
+                </thead>
+                <tbody id="subjectConfigTableBody">
+                  <!-- Dynamic rows -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="studio-modal-footer">
+        <div class="modal-footer-left">
+          <button class="btn btn-sm btn-ghost text-error" id="btnDeleteActiveSection">🗑️ Delete Section</button>
+          <button class="btn btn-sm btn-ghost" id="btnResetDefaultSections">↺ Reset Defaults</button>
+        </div>
+        <div class="modal-footer-right">
+          <button class="btn btn-sm btn-secondary" id="btnCancelSectionModal">Cancel</button>
+          <button class="btn btn-sm btn-primary" id="btnSaveSectionChanges">💾 Save Section</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL: GLOBAL OCCUPANCY LEDGER & CONFLICT AUDIT
+       ==================================================================== -->
+  <div class="studio-modal-backdrop hidden" id="modalGlobalLedger" role="dialog" aria-modal="true" aria-labelledby="ledgerModalTitle">
+    <div class="studio-modal-dialog studio-modal-lg">
+      <div class="studio-modal-header">
+        <div class="flex-align-center gap-2">
+          <div class="modal-header-icon">🔒</div>
+          <div>
+            <h3 class="studio-modal-title" id="ledgerModalTitle">Cross-Section Global Occupancy Registry</h3>
+            <p class="studio-modal-subtitle">Real-time lock ledger preventing cross-cohort classroom and teacher collisions</p>
+          </div>
+        </div>
+        <button class="btn btn-xs btn-ghost btn-close-modal" id="btnCloseLedgerModal" aria-label="Close modal">✕</button>
+      </div>
+
+      <div class="studio-modal-body">
+        <!-- Live KPI summary -->
+        <div class="ledger-kpi-grid">
+          <div class="ledger-kpi-card">
+            <span class="ledger-kpi-num" id="ledgerCountRooms">0</span>
+            <span class="ledger-kpi-label">Classrooms / Labs Locked</span>
+          </div>
+          <div class="ledger-kpi-card">
+            <span class="ledger-kpi-num" id="ledgerCountTeachers">0</span>
+            <span class="ledger-kpi-label">Faculty Engaged</span>
+          </div>
+          <div class="ledger-kpi-card ledger-kpi-success">
+            <span class="ledger-kpi-num" id="ledgerCountCollisions">0</span>
+            <span class="ledger-kpi-label">Cross-Section Collisions (Strictly 0)</span>
+          </div>
+        </div>
+
+        <div class="ledger-search-bar">
+          <input type="text" id="ledgerSearchInput" class="form-input form-input-sm" placeholder="Search locked room, teacher, day, or section...">
+          <button class="btn btn-xs btn-outline" id="btnRefreshLedger">↻ Refresh Ledger</button>
+        </div>
+
+        <div class="table-container ledger-table-wrap">
+          <table class="table ledger-locks-table">
+            <thead>
+              <tr>
+                <th style="width: 85px;">Resource</th>
+                <th>Resource Name</th>
+                <th style="width: 95px;">Day</th>
+                <th style="width: 145px;">Time Window</th>
+                <th>Locked By Section</th>
+                <th>Course Offering</th>
+                <th style="width: 130px;">Lock Status</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerTableBody">
+              <!-- Dynamic rows -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="studio-modal-footer">
+        <button class="btn btn-sm btn-ghost text-error" id="btnResetGlobalLedger">⚠️ Reset Global Ledger</button>
+        <button class="btn btn-sm btn-secondary" id="btnCloseLedgerModalFooter">Close</button>
+      </div>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>

@@ -167,6 +167,6 @@ async function runAudit() {
 }
 
 runAudit().catch(err => {
-  console.error('\nAUDIT FAILED:', err.message);
+  console.error('\nAUDIT FAILED:', err);
   process.exit(1);
 });

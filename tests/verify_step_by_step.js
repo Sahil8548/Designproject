@@ -54,6 +54,20 @@ async function runStepByStepAudit() {
     throw new Error('Server must reject Stage 2 execution before Stage 1 is approved');
   }
 
+  // 2b. Test: If files are missing, cannot approve Stage 1
+  if (state.stages[1].status === 'waiting_for_files') {
+    console.log('\n--- 2b. GUARD CHECK: CANNOT APPROVE STAGE 1 WHEN CSV FILES ARE MISSING ---');
+    const rejectApp1 = await request('/api/workflow/approve-stage', 'POST', { stage: 1 });
+    console.log('Attempting to approve Stage 1 when waiting_for_files -> Status:', rejectApp1.status);
+    if (rejectApp1.status !== 400) {
+      throw new Error('Server must reject Stage 1 approval when files are missing');
+    }
+    // Now load sample dataset to populate files
+    console.log('Loading dataset via /api/load-sample...');
+    const loadRes = await request('/api/load-sample', 'POST', {});
+    console.log('POST /api/load-sample Status:', loadRes.status);
+  }
+
   // 3. Stage 1: Approve Stage 1
   console.log('\n--- 3. STAGE 1: CONFIRM CSV FILES & APPROVE ---');
   const app1 = await request('/api/workflow/approve-stage', 'POST', { stage: 1 });
@@ -209,6 +223,6 @@ async function runStepByStepAudit() {
 }
 
 runStepByStepAudit().catch(err => {
-  console.error('\nAUDIT FAILED:', err.message);
+  console.error('\nAUDIT FAILED:', err);
   process.exit(1);
 });
