@@ -14,7 +14,7 @@
     "duplicates_detected": 0,
     "missing_values_handled": 0,
     "foreign_key_issues_count": 0,
-    "runtime_ms": 28.11
+    "runtime_ms": 9.34
   },
   "tables": {
     "classes": {

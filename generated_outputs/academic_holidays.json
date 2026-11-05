@@ -1,0 +1,82 @@
+[
+  {
+    "id": "HOL_DIWALI_2026",
+    "date": "2026-11-11",
+    "day": "Wednesday",
+    "name": "Diwali (Deepavali Festival)",
+    "type": "Festival",
+    "description": "Festival of Lights - Academic operations and laboratory work suspended.",
+    "block_classes": true,
+    "active": true
+  },
+  {
+    "id": "HOL_GOVARDHAN_2026",
+    "date": "2026-11-12",
+    "day": "Thursday",
+    "name": "Govardhan Puja / Annakut",
+    "type": "Festival",
+    "description": "Post-Diwali Festivity - University closed.",
+    "block_classes": true,
+    "active": true
+  },
+  {
+    "id": "HOL_BHAIDOJ_2026",
+    "date": "2026-11-13",
+    "day": "Friday",
+    "name": "Bhai Dooj",
+    "type": "Festival",
+    "description": "Festival holiday - Faculty lectures suspended.",
+    "block_classes": false,
+    "active": true
+  },
+  {
+    "id": "HOL_GURUNANAK_2026",
+    "date": "2026-11-24",
+    "day": "Tuesday",
+    "name": "Guru Nanak Jayanti",
+    "type": "Government Holiday",
+    "description": "National Gazetted Public Holiday.",
+    "block_classes": true,
+    "active": true
+  },
+  {
+    "id": "HOL_GANDHI_2026",
+    "date": "2026-10-02",
+    "day": "Friday",
+    "name": "Mahatma Gandhi Jayanti",
+    "type": "Government Holiday",
+    "description": "National Public Holiday.",
+    "block_classes": true,
+    "active": true
+  },
+  {
+    "id": "HOL_CHRISTMAS_2026",
+    "date": "2026-12-25",
+    "day": "Friday",
+    "name": "Christmas Day",
+    "type": "Government Holiday",
+    "description": "Public holiday - Winter semester break.",
+    "block_classes": true,
+    "active": true
+  },
+  {
+    "id": "HOL_REPUBLIC_2026",
+    "date": "2026-01-26",
+    "day": "Monday",
+    "name": "Republic Day",
+    "type": "Government Holiday",
+    "description": "National Public Holiday.",
+    "block_classes": true,
+    "active": true
+  },
+  {
+    "id": "HOL_INDEPENDENCE_2026",
+    "date": "2026-08-15",
+    "day": "Saturday",
+    "name": "Independence Day",
+    "type": "Government Holiday",
+    "description": "National Holiday.",
+    "block_classes": true,
+    "active": true
+  }
+]

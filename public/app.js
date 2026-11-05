@@ -32,6 +32,7 @@ const AppState = {
   sections: [],
   selectedManagerSectionId: null,
   globalLedger: null,
+  holidays: [],
   availableTeachers: [],
   availableRooms: [],
   customPreferences: {
@@ -199,12 +200,14 @@ document.addEventListener('DOMContentLoaded', () => {
   initCustomPreferencesControls();
   initSessionMatrixControls();
   initSectionControls();
+  initHolidayControls();
   
-  // Check dataset status, sections, ledger & workflow state on boot
+  // Check dataset status, sections, ledger, holidays & workflow state on boot
   fetchDatasetStatus();
   fetchResultsData();
   fetchSections();
   fetchGlobalLedger();
+  fetchHolidays();
 });
 
 // ============================================================================
@@ -1210,6 +1213,13 @@ function renderSessionMatrix(records) {
   pagedDates.forEach(rowItem => {
     const tr = document.createElement('tr');
 
+    const holiday = getHolidayForDate(rowItem.date, rowItem.dayName);
+    const isHoliday = holiday && holiday.block_classes !== false;
+
+    if (isHoliday) {
+      tr.className = 'matrix-holiday-row';
+    }
+
     const tdSl = document.createElement('td');
     tdSl.className = 'col-sl';
     tdSl.innerText = rowItem.slNo;
@@ -1222,11 +1232,31 @@ function renderSessionMatrix(records) {
 
     const tdDay = document.createElement('td');
     tdDay.className = 'col-day';
-    tdDay.innerText = rowItem.dayName;
+    if (isHoliday) {
+      tdDay.innerHTML = `
+        <div>${rowItem.dayName}</div>
+        <span class="badge ${holiday.type === 'Festival' ? 'badge-festival' : 'badge-gov'}" style="font-size: 9.5px; padding: 1px 5px; margin-top: 2px;">
+          ${holiday.type === 'Festival' ? '🎉' : '🏛️'} ${holiday.name}
+        </span>
+      `;
+    } else {
+      tdDay.innerText = rowItem.dayName;
+    }
     tr.appendChild(tdDay);
 
     sessions.forEach(session => {
       const td = document.createElement('td');
+
+      if (isHoliday) {
+        td.innerHTML = `
+          <div class="matrix-cell-holiday" title="${holiday.name}: ${holiday.description || 'Classes suspended'}">
+            <span class="matrix-holiday-tag">${holiday.name}</span>
+            <span style="font-size: 10px; opacity: 0.85;">Declared Holiday • Closed</span>
+          </div>
+        `;
+        tr.appendChild(td);
+        return;
+      }
 
       // Find record(s) matching session time block (including 2-hour multi-slot classes)
       const sStart = normTime(session.start);
@@ -1413,8 +1443,34 @@ function renderDatewiseTimeline(records) {
   const selectedDate = AppState.selectedDate;
   const dayName = DAY_NAMES[selectedDate.getDay()];
   const isWeekend = dayName === 'Saturday' || dayName === 'Sunday';
+  const holiday = getHolidayForDate(selectedDate, dayName);
+  const isHoliday = holiday && holiday.block_classes !== false;
 
   if (heroTitle) heroTitle.innerText = formatDateFull(selectedDate);
+
+  if (isHoliday) {
+    if (heroMeta) heroMeta.innerText = `${holiday.type} — ${holiday.name} (Declared Holiday • Classes Suspended)`;
+    container.innerHTML = `
+      <div class="holiday-highlight-card text-center py-5">
+        <div style="font-size: 38px; margin-bottom: 8px;">${holiday.type === 'Festival' ? '🎉' : '🏛️'}</div>
+        <div style="margin-bottom: 8px;">
+          <span class="badge ${holiday.type === 'Festival' ? 'badge-festival' : 'badge-gov'}" style="font-size: 11px; padding: 3px 8px;">
+            ${holiday.type.toUpperCase()}
+          </span>
+        </div>
+        <h3 class="font-bold text-main" style="font-size: 1.35rem; margin-bottom: 6px;">${holiday.name}</h3>
+        <p class="text-xs text-muted" style="max-width: 520px; margin: 0 auto;">
+          ${holiday.description || 'Declared official holiday. Academic lectures, laboratories, and examinations are strictly suspended.'}
+        </p>
+        <div style="margin-top: 14px;">
+          <span class="lock-badge-pass" style="background: rgba(239, 68, 68, 0.12); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); font-size: 11px; padding: 4px 10px;">
+            🚫 NO CLASSES SCHEDULED • HOLIDAY LOCK ACTIVE
+          </span>
+        </div>
+      </div>
+    `;
+    return;
+  }
 
   if (isWeekend) {
     if (heroMeta) heroMeta.innerText = 'Academic Weekend — No scheduled university classes';
@@ -1506,9 +1562,11 @@ function renderMasterCalendar(records) {
 
     const colDate = weekDates[index];
     const dateFormatted = colDate ? formatDateShort(colDate) : '';
+    const holiday = getHolidayForDate(colDate, day);
+    const isHoliday = holiday && holiday.block_classes !== false;
 
     const col = document.createElement('div');
-    col.className = 'calendar-day-column';
+    col.className = `calendar-day-column ${isHoliday ? 'holiday-column' : ''}`;
 
     const header = document.createElement('div');
     header.className = 'calendar-day-header';
@@ -1516,12 +1574,24 @@ function renderMasterCalendar(records) {
       <div>
         <span class="day-name">${day}</span>
         <span class="day-date font-mono text-xs text-muted ml-1" style="display: block; font-size: 11px;">${dateFormatted}</span>
+        ${isHoliday ? `<span class="badge ${holiday.type === 'Festival' ? 'badge-festival' : 'badge-gov'}" style="font-size: 9.5px; padding: 1px 5px; margin-top: 3px; display: inline-block;">${holiday.type === 'Festival' ? '🎉' : '🏛️'} ${holiday.name}</span>` : ''}
       </div>
-      <span class="day-count-badge">${list.length} Classes</span>
+      <span class="day-count-badge ${isHoliday ? 'badge-holiday-counter' : ''}">${isHoliday && list.length === 0 ? 'Holiday' : `${list.length} Classes`}</span>
     `;
     col.appendChild(header);
 
-    if (list.length === 0) {
+    if (isHoliday && list.length === 0) {
+      const holCard = document.createElement('div');
+      holCard.className = 'calendar-holiday-card';
+      holCard.innerHTML = `
+        <div class="holiday-card-icon">${holiday.type === 'Festival' ? '🎉' : '🏛️'}</div>
+        <div class="holiday-card-title">${holiday.name}</div>
+        <div class="holiday-card-subtitle">${holiday.type}</div>
+        <div class="holiday-card-note">${holiday.description || 'Declared holiday. Academic lectures and lab sessions suspended.'}</div>
+        <div class="holiday-card-badge">CLASSES PROHIBITED</div>
+      `;
+      col.appendChild(holCard);
+    } else if (list.length === 0) {
       const emptyNote = document.createElement('div');
       emptyNote.className = 'text-muted text-xs text-center py-4';
       emptyNote.innerText = 'No scheduled classes';
@@ -1615,9 +1685,11 @@ function renderMonthwiseCalendar(records) {
     const dayName = DAY_NAMES[dayOfWeek];
     const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
     const isToday = toIsoDate(curDate) === todayIso;
+    const holiday = getHolidayForDate(curDate, dayName);
+    const isHoliday = holiday && holiday.block_classes !== false;
 
     const cell = document.createElement('div');
-    cell.className = `month-cell ${isWeekend ? 'weekend' : ''} ${isToday ? 'today' : ''}`;
+    cell.className = `month-cell ${isWeekend ? 'weekend' : ''} ${isToday ? 'today' : ''} ${isHoliday ? 'holiday' : ''}`;
 
     const cellHeader = document.createElement('div');
     cellHeader.className = 'month-cell-header';
@@ -1627,10 +1699,18 @@ function renderMonthwiseCalendar(records) {
     numSpan.innerText = dayNum;
     cellHeader.appendChild(numSpan);
 
+    if (isHoliday) {
+      const holPill = document.createElement('span');
+      holPill.className = `month-holiday-pill ${holiday.type === 'Festival' ? 'badge-festival' : 'badge-gov'}`;
+      holPill.title = `${holiday.name}: ${holiday.description || 'Classes suspended'}`;
+      holPill.innerHTML = `${holiday.type === 'Festival' ? '🎉' : '🏛️'} ${holiday.name}`;
+      cellHeader.appendChild(holPill);
+    }
+
     if (!isWeekend) {
       // Find classes for this day
       const dayClasses = records.filter(r => r.day === dayName);
-      if (dayClasses.length > 0) {
+      if (dayClasses.length > 0 && !isHoliday) {
         const countSpan = document.createElement('span');
         countSpan.className = 'month-count-pill';
         countSpan.innerText = `${dayClasses.length} Classes`;
@@ -1638,26 +1718,34 @@ function renderMonthwiseCalendar(records) {
       }
       cell.appendChild(cellHeader);
 
-      const classesList = document.createElement('div');
-      classesList.className = 'month-classes-list';
+      if (isHoliday && dayClasses.length === 0) {
+        const holMsg = document.createElement('div');
+        holMsg.className = 'text-center text-xs mt-2';
+        holMsg.style.cssText = 'color: #ef4444; font-weight: 600; font-size: 10.5px;';
+        holMsg.innerText = 'Classes Suspended';
+        cell.appendChild(holMsg);
+      } else {
+        const classesList = document.createElement('div');
+        classesList.className = 'month-classes-list';
 
-      dayClasses.slice(0, 3).forEach(c => {
-        const chip = document.createElement('div');
-        chip.className = 'month-class-chip';
-        chip.style.borderLeftColor = getDeptColor(c.department);
-        chip.title = `${c.course_name} (${c.course_code}) - ${c.start_time} in ${c.room_name}`;
-        chip.innerText = `${c.course_code} • ${formatAMPM(c.start_time)}`;
-        classesList.appendChild(chip);
-      });
+        dayClasses.slice(0, 3).forEach(c => {
+          const chip = document.createElement('div');
+          chip.className = 'month-class-chip';
+          chip.style.borderLeftColor = getDeptColor(c.department);
+          chip.title = `${c.course_name} (${c.course_code}) - ${c.start_time} in ${c.room_name}`;
+          chip.innerText = `${c.course_code} • ${formatAMPM(c.start_time)}`;
+          classesList.appendChild(chip);
+        });
 
-      if (dayClasses.length > 3) {
-        const moreSpan = document.createElement('span');
-        moreSpan.className = 'month-more-chip';
-        moreSpan.innerText = `+${dayClasses.length - 3} more`;
-        classesList.appendChild(moreSpan);
+        if (dayClasses.length > 3) {
+          const moreSpan = document.createElement('span');
+          moreSpan.className = 'month-more-chip';
+          moreSpan.innerText = `+${dayClasses.length - 3} more`;
+          classesList.appendChild(moreSpan);
+        }
+
+        cell.appendChild(classesList);
       }
-
-      cell.appendChild(classesList);
 
       // Clicking any day opens the Date-wise view!
       cell.addEventListener('click', () => {
@@ -2707,4 +2795,403 @@ async function generateAllSections() {
   } finally {
     if (overlay) overlay.classList.add('hidden');
   }
+}
+
+// ============================================================================
+// ACADEMIC HOLIDAYS & FESTIVALS CONTROLLER
+// Enables editing holidays and strictly prevents classes on declared dates
+// ============================================================================
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function getHolidayForDate(dateInput, dayName = null) {
+  if (!AppState.holidays || !Array.isArray(AppState.holidays) || AppState.holidays.length === 0) return null;
+
+  let isoDate = null;
+  if (dateInput instanceof Date && !isNaN(dateInput.getTime())) {
+    isoDate = toIsoDate(dateInput);
+  } else if (typeof dateInput === 'string') {
+    if (dateInput.includes('T')) {
+      isoDate = dateInput.split('T')[0];
+    } else if (dateInput.match(/^\d{4}-\d{2}-\d{2}$/)) {
+      isoDate = dateInput;
+    } else if (dateInput.includes('/')) {
+      const parts = dateInput.split('/');
+      if (parts.length === 3) {
+        isoDate = `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`;
+      }
+    }
+  }
+
+  // 1. Exact ISO match
+  if (isoDate) {
+    const match = AppState.holidays.find(h => h.active !== false && h.date === isoDate);
+    if (match) return match;
+  }
+
+  // 2. Day match if configured for all weeks
+  if (dayName) {
+    const match = AppState.holidays.find(h => h.active !== false && h.block_all_weeks && h.day && h.day.toLowerCase() === dayName.toLowerCase());
+    if (match) return match;
+  }
+
+  return null;
+}
+
+async function fetchHolidays() {
+  try {
+    const res = await fetch(apiUrl('/api/holidays'));
+    if (res.ok) {
+      const data = await res.json();
+      AppState.holidays = data.holidays || [];
+      updateHolidayBadges();
+      renderHolidayTable();
+    }
+  } catch (err) {
+    console.error('Error fetching holidays:', err);
+  }
+}
+
+function updateHolidayBadges() {
+  const activeCount = (AppState.holidays || []).filter(h => h.active !== false && h.block_classes !== false).length;
+  const totalCount = (AppState.holidays || []).length;
+  const badgeBar = document.getElementById('badgeHolidayCount');
+  const badgeModal = document.getElementById('holidayCountDisplay');
+  if (badgeBar) {
+    badgeBar.innerText = `${activeCount} Active Holidays`;
+  }
+  if (badgeModal) {
+    badgeModal.innerText = `${totalCount} Declared (${activeCount} Active)`;
+  }
+}
+
+function openHolidayManagerModal() {
+  const modal = document.getElementById('modalHolidayManager');
+  if (!modal) return;
+  modal.classList.remove('hidden');
+  renderHolidayTable();
+}
+
+function closeHolidayManagerModal() {
+  const modal = document.getElementById('modalHolidayManager');
+  if (modal) modal.classList.add('hidden');
+}
+
+function initHolidayControls() {
+  const btnOpen = document.getElementById('btnOpenHolidayModal');
+  const btnClose = document.getElementById('btnCloseHolidayModal');
+  const btnCloseFooter = document.getElementById('btnCloseHolidayModalFooter');
+  const modal = document.getElementById('modalHolidayManager');
+
+  if (btnOpen) btnOpen.addEventListener('click', openHolidayManagerModal);
+  if (btnClose) btnClose.addEventListener('click', closeHolidayManagerModal);
+  if (btnCloseFooter) btnCloseFooter.addEventListener('click', closeHolidayManagerModal);
+
+  if (modal) {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeHolidayManagerModal();
+    });
+  }
+
+  const searchInput = document.getElementById('holidaySearchInput');
+  if (searchInput) {
+    searchInput.addEventListener('input', (e) => {
+      renderHolidayTable(e.target.value.trim());
+    });
+  }
+
+  const btnAdd = document.getElementById('btnAddHolidaySubmit');
+  if (btnAdd) {
+    btnAdd.addEventListener('click', async () => {
+      const inputDate = document.getElementById('newHolidayDate');
+      const inputName = document.getElementById('newHolidayName');
+      const selectType = document.getElementById('newHolidayType');
+      const inputDesc = document.getElementById('newHolidayDesc');
+
+      const dateVal = inputDate ? inputDate.value : '';
+      const nameVal = inputName ? inputName.value.trim() : '';
+      const typeVal = selectType ? selectType.value : 'Festival';
+      const descVal = inputDesc ? inputDesc.value.trim() : '';
+
+      if (!dateVal || !nameVal) {
+        alert('Please specify both the Holiday Date and Holiday / Festival Name.');
+        return;
+      }
+
+      const d = new Date(dateVal);
+      const dayName = isNaN(d.getDay()) ? 'Monday' : DAY_NAMES[d.getDay()];
+
+      const newHol = {
+        id: `HOL_${Date.now()}`,
+        date: dateVal,
+        day: dayName,
+        name: nameVal,
+        type: typeVal,
+        description: descVal || 'Declared holiday — academic operations suspended.',
+        block_classes: true,
+        active: true
+      };
+
+      btnAdd.disabled = true;
+      btnAdd.innerText = 'Adding...';
+
+      try {
+        const res = await fetch(apiUrl('/api/holidays/save'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ holiday: newHol })
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          AppState.holidays = data.holidays || [];
+          updateHolidayBadges();
+          renderHolidayTable();
+          renderActivePerspective();
+
+          if (inputName) inputName.value = '';
+          if (inputDesc) inputDesc.value = '';
+
+          alert(`✓ Holiday "${newHol.name}" added successfully on ${newHol.date} (${newHol.day})!\nClasses are now blocked on this date.`);
+        } else {
+          const err = await res.json();
+          alert('Failed to save holiday: ' + (err.error || 'Server error'));
+        }
+      } catch (e) {
+        alert('Error saving holiday: ' + e.message);
+      } finally {
+        btnAdd.disabled = false;
+        btnAdd.innerText = '+ Add Holiday';
+      }
+    });
+  }
+
+  const btnReset = document.getElementById('btnResetDefaultHolidays');
+  if (btnReset) {
+    btnReset.addEventListener('click', async () => {
+      if (!confirm('Reset academic holiday calendar back to national gazetted government holidays and major festivals (Diwali, Govardhan Puja, Republic Day, Gandhi Jayanti, Christmas)?')) {
+        return;
+      }
+
+      try {
+        const res = await fetch(apiUrl('/api/holidays/reset-defaults'), { method: 'POST' });
+        if (res.ok) {
+          const data = await res.json();
+          AppState.holidays = data.holidays || [];
+          updateHolidayBadges();
+          renderHolidayTable();
+          renderActivePerspective();
+          alert('✓ Reset to standard national and festival holidays.');
+        }
+      } catch (e) {
+        alert('Reset error: ' + e.message);
+      }
+    });
+  }
+
+  const btnSaveApply = document.getElementById('btnSaveAndApplyHolidays');
+  if (btnSaveApply) {
+    btnSaveApply.addEventListener('click', async () => {
+      // Gather any table inline edits
+      const rows = document.querySelectorAll('#holidayTableBody tr.holiday-item-row');
+      const updatedHolidays = [];
+
+      rows.forEach(tr => {
+        const id = tr.getAttribute('data-id');
+        const dateInput = tr.querySelector('.hol-date');
+        const nameInput = tr.querySelector('.hol-name');
+        const typeSelect = tr.querySelector('.hol-type');
+        const descInput = tr.querySelector('.hol-desc');
+        const blockCheckbox = tr.querySelector('.hol-block-toggle');
+
+        if (id && dateInput && nameInput) {
+          const dateVal = dateInput.value;
+          const d = new Date(dateVal);
+          const dayName = isNaN(d.getDay()) ? 'Monday' : DAY_NAMES[d.getDay()];
+
+          updatedHolidays.push({
+            id,
+            date: dateVal,
+            day: dayName,
+            name: nameInput.value.trim() || 'Holiday',
+            type: typeSelect ? typeSelect.value : 'Festival',
+            description: descInput ? descInput.value.trim() : '',
+            block_classes: blockCheckbox ? blockCheckbox.checked : true,
+            active: true
+          });
+        }
+      });
+
+      btnSaveApply.disabled = true;
+      btnSaveApply.innerText = 'Saving & Re-optimizing...';
+
+      try {
+        const saveRes = await fetch(apiUrl('/api/holidays/save-all'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ holidays: updatedHolidays })
+        });
+
+        if (saveRes.ok) {
+          const saveData = await saveRes.json();
+          AppState.holidays = saveData.holidays || updatedHolidays;
+          updateHolidayBadges();
+          closeHolidayManagerModal();
+
+          // Re-optimize schedule to move classes away from holidays
+          if (AppState.sections && AppState.sections.length > 0) {
+            await generateAllSections();
+          } else {
+            await triggerAutomaticGeneration();
+          }
+        } else {
+          alert('Failed to save holidays.');
+        }
+      } catch (err) {
+        alert('Error: ' + err.message);
+      } finally {
+        btnSaveApply.disabled = false;
+        btnSaveApply.innerText = '💾 Save & Re-Optimize Timetable';
+      }
+    });
+  }
+}
+
+function renderHolidayTable(filterText = '') {
+  const tbody = document.getElementById('holidayTableBody');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+
+  let list = AppState.holidays || [];
+  if (filterText) {
+    const q = filterText.toLowerCase();
+    list = list.filter(h =>
+      (h.name && h.name.toLowerCase().includes(q)) ||
+      (h.date && h.date.includes(q)) ||
+      (h.day && h.day.toLowerCase().includes(q)) ||
+      (h.type && h.type.toLowerCase().includes(q)) ||
+      (h.description && h.description.toLowerCase().includes(q))
+    );
+  }
+
+  // Sort by date ascending
+  list.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+  if (list.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="7" class="text-center py-4 text-muted">
+          ${(AppState.holidays || []).length === 0 ? 'No holidays declared. Use the form above to declare festival or government holidays.' : 'No holidays match your search query.'}
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  list.forEach(h => {
+    const tr = document.createElement('tr');
+    tr.className = 'holiday-item-row';
+    tr.setAttribute('data-id', h.id);
+
+    const isFestival = h.type === 'Festival';
+    const isGov = h.type === 'Government Holiday';
+    const isInst = h.type === 'Institutional Holiday';
+
+    tr.innerHTML = `
+      <td>
+        <input type="date" class="form-input form-input-sm hol-date font-mono" value="${h.date}" style="width: 125px;">
+      </td>
+      <td class="font-mono text-xs hol-day font-bold text-main" style="white-space: nowrap;">
+        ${h.day || ''}
+      </td>
+      <td>
+        <input type="text" class="form-input form-input-sm hol-name font-bold" value="${escapeHtml(h.name)}" placeholder="Holiday name">
+      </td>
+      <td>
+        <select class="form-select form-select-sm hol-type" style="width: 135px;">
+          <option value="Festival" ${isFestival ? 'selected' : ''}>🎉 Festival</option>
+          <option value="Government Holiday" ${isGov ? 'selected' : ''}>🏛️ Govt Holiday</option>
+          <option value="Institutional Holiday" ${isInst ? 'selected' : ''}>🏫 University Day</option>
+          <option value="Semester Break" ${h.type === 'Semester Break' ? 'selected' : ''}>🏖️ Semester Break</option>
+        </select>
+      </td>
+      <td>
+        <input type="text" class="form-input form-input-sm hol-desc text-muted" value="${escapeHtml(h.description || '')}" placeholder="Notice / details">
+      </td>
+      <td style="text-align: center;">
+        <label class="toggle-switch-compact" title="When active, optimizer will strictly never schedule classes on this day">
+          <input type="checkbox" class="hol-block-toggle" ${h.block_classes !== false ? 'checked' : ''}>
+          <span class="toggle-slider"></span>
+        </label>
+      </td>
+      <td style="text-align: center;">
+        <button class="btn btn-xs btn-ghost text-error hol-delete-btn" title="Delete holiday">🗑️</button>
+      </td>
+    `;
+
+    // Dynamic day-of-week update when date changes
+    const dateInput = tr.querySelector('.hol-date');
+    const dayLabel = tr.querySelector('.hol-day');
+    if (dateInput && dayLabel) {
+      dateInput.addEventListener('change', () => {
+        const d = new Date(dateInput.value);
+        if (!isNaN(d.getDay())) {
+          dayLabel.innerText = DAY_NAMES[d.getDay()];
+        }
+      });
+    }
+
+    // Live toggle block classes
+    const blockToggle = tr.querySelector('.hol-block-toggle');
+    if (blockToggle) {
+      blockToggle.addEventListener('change', async () => {
+        try {
+          const res = await fetch(apiUrl('/api/holidays/toggle'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: h.id, block_classes: blockToggle.checked })
+          });
+          if (res.ok) {
+            h.block_classes = blockToggle.checked;
+            updateHolidayBadges();
+            renderActivePerspective();
+          }
+        } catch (e) {
+          console.error('Toggle error:', e);
+        }
+      });
+    }
+
+    // Delete holiday
+    const delBtn = tr.querySelector('.hol-delete-btn');
+    if (delBtn) {
+      delBtn.addEventListener('click', async () => {
+        if (!confirm(`Delete holiday "${h.name}" (${h.date})?`)) return;
+        try {
+          const res = await fetch(apiUrl('/api/holidays/delete'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: h.id })
+          });
+          if (res.ok) {
+            AppState.holidays = AppState.holidays.filter(item => item.id !== h.id);
+            updateHolidayBadges();
+            renderHolidayTable(filterText);
+            renderActivePerspective();
+          }
+        } catch (e) {
+          alert('Delete error: ' + e.message);
+        }
+      });
+    }
+
+    tbody.appendChild(tr);
+  });
 }

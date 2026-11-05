@@ -776,6 +776,149 @@ function scorePlacement(cls, room, window, mode) {
   };
 }
 
+// ============================================================================
+// ACADEMIC CALENDAR & HOLIDAY REGISTRY
+// ============================================================================
+// Helper: Compute real academic calendar dates for day names (anchor: 2026-11-09)
+function getAcademicDateForDay(dayName, baseMonday = '2026-11-09') {
+  const dayOffset = { Monday: 0, Tuesday: 1, Wednesday: 2, Thursday: 3, Friday: 4, Saturday: 5, Sunday: 6 };
+  const offset = dayOffset[dayName] !== undefined ? dayOffset[dayName] : 0;
+  const d = new Date(baseMonday);
+  d.setDate(d.getDate() + offset);
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const formatted = `${dd} ${monthNames[d.getMonth()]} ${yyyy}`;
+  return {
+    iso_date: `${yyyy}-${mm}-${dd}`,
+    formatted_date: formatted
+  };
+}
+
+const HOLIDAYS_FILE = path.join(GEN_DIR, 'academic_holidays.json');
+
+const DEFAULT_HOLIDAYS = [
+  {
+    id: 'HOL_DIWALI_2026',
+    date: '2026-11-11',
+    day: 'Wednesday',
+    name: 'Diwali (Deepavali Festival)',
+    type: 'Festival',
+    description: 'Festival of Lights - Academic operations and laboratory work suspended.',
+    block_classes: true,
+    active: true
+  },
+  {
+    id: 'HOL_GOVARDHAN_2026',
+    date: '2026-11-12',
+    day: 'Thursday',
+    name: 'Govardhan Puja / Annakut',
+    type: 'Festival',
+    description: 'Post-Diwali Festivity - University closed.',
+    block_classes: true,
+    active: true
+  },
+  {
+    id: 'HOL_BHAIDOJ_2026',
+    date: '2026-11-13',
+    day: 'Friday',
+    name: 'Bhai Dooj',
+    type: 'Festival',
+    description: 'Festival holiday - Faculty lectures suspended.',
+    block_classes: false,
+    active: true
+  },
+  {
+    id: 'HOL_GURUNANAK_2026',
+    date: '2026-11-24',
+    day: 'Tuesday',
+    name: 'Guru Nanak Jayanti',
+    type: 'Government Holiday',
+    description: 'National Gazetted Public Holiday.',
+    block_classes: true,
+    active: true
+  },
+  {
+    id: 'HOL_GANDHI_2026',
+    date: '2026-10-02',
+    day: 'Friday',
+    name: 'Mahatma Gandhi Jayanti',
+    type: 'Government Holiday',
+    description: 'National Public Holiday.',
+    block_classes: true,
+    active: true
+  },
+  {
+    id: 'HOL_CHRISTMAS_2026',
+    date: '2026-12-25',
+    day: 'Friday',
+    name: 'Christmas Day',
+    type: 'Government Holiday',
+    description: 'Public holiday - Winter semester break.',
+    block_classes: true,
+    active: true
+  },
+  {
+    id: 'HOL_REPUBLIC_2026',
+    date: '2026-01-26',
+    day: 'Monday',
+    name: 'Republic Day',
+    type: 'Government Holiday',
+    description: 'National Public Holiday.',
+    block_classes: true,
+    active: true
+  },
+  {
+    id: 'HOL_INDEPENDENCE_2026',
+    date: '2026-08-15',
+    day: 'Saturday',
+    name: 'Independence Day',
+    type: 'Government Holiday',
+    description: 'National Holiday.',
+    block_classes: true,
+    active: true
+  }
+];
+
+function loadHolidaysRegistry() {
+  try {
+    if (fs.existsSync(HOLIDAYS_FILE)) {
+      const data = JSON.parse(fs.readFileSync(HOLIDAYS_FILE, 'utf8'));
+      if (Array.isArray(data) && data.length > 0) return data;
+    }
+  } catch (e) {}
+  saveHolidaysRegistry(DEFAULT_HOLIDAYS);
+  return DEFAULT_HOLIDAYS;
+}
+
+function saveHolidaysRegistry(holidays) {
+  try {
+    if (!fs.existsSync(GEN_DIR)) fs.mkdirSync(GEN_DIR, { recursive: true });
+    fs.writeFileSync(HOLIDAYS_FILE, JSON.stringify(holidays, null, 2), 'utf8');
+  } catch (e) {
+    console.error('Failed to save academic holidays:', e);
+  }
+}
+
+function isHolidayBlocked(dayName, isoDate = null) {
+  if (!isoDate && dayName) {
+    const computed = getAcademicDateForDay(dayName);
+    isoDate = computed ? computed.iso_date : null;
+  }
+  const holidays = loadHolidaysRegistry();
+  for (const h of holidays) {
+    if (h.active === false || h.block_classes === false) continue;
+    // 1. Direct date match (e.g. 2026-11-11)
+    if (isoDate && h.date === isoDate) return h;
+    // 2. Day match if configured for all weeks or matches anchor date
+    if (dayName && h.day && h.day.toLowerCase() === dayName.toLowerCase()) {
+      if (h.block_all_weeks || (isoDate && h.date === isoDate)) return h;
+    }
+  }
+  return null;
+}
+
 function runStage3ModelScoring(prepData, modelMode) {
   const tStart = performance.now();
   const { classes, rooms, roomMap, teacherAvailabilityMap, getPlacementWindows } = prepData;
@@ -801,6 +944,7 @@ function runStage3ModelScoring(prepData, modelMode) {
       if (r.capacity < cls.student_count) continue;
 
       for (const w of windows) {
+        if (isHolidayBlocked(w.day)) continue; // STRICTLY SKIP DECLARED HOLIDAYS
         if (!req.allowed_days.includes(w.day)) continue;
         if (req.fixed_slot_id && w.primary_slot_id !== req.fixed_slot_id) continue;
 
@@ -1013,23 +1157,6 @@ function runStage3ModelScoring(prepData, modelMode) {
   };
 }
 
-// Helper: Compute real academic calendar dates for day names (anchor: 2026-11-09)
-function getAcademicDateForDay(dayName, baseMonday = '2026-11-09') {
-  const dayOffset = { Monday: 0, Tuesday: 1, Wednesday: 2, Thursday: 3, Friday: 4, Saturday: 5, Sunday: 6 };
-  const offset = dayOffset[dayName] !== undefined ? dayOffset[dayName] : 0;
-  const d = new Date(baseMonday);
-  d.setDate(d.getDate() + offset);
-  const yyyy = d.getFullYear();
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  const dd = String(d.getDate()).padStart(2, '0');
-  const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const formatted = `${dd} ${monthNames[d.getMonth()]} ${yyyy}`;
-  return {
-    iso_date: `${yyyy}-${mm}-${dd}`,
-    formatted_date: formatted
-  };
-}
-
 // ============================================================================
 // STAGE 4: SCHEDULING ALGORITHM
 // Enforces hard constraints, supports durations, runs ejection repair pass
@@ -1137,6 +1264,7 @@ function runStage4Scheduling(prepData, classCandidates, config) {
 
     // Pass 1: Try slots that satisfy user's Monday class limit & mid-day break
     for (const cand of candidates) {
+      if (isHolidayBlocked(cand.window.day)) continue; // STRICTLY SKIP DECLARED HOLIDAYS
       if (mondayMax && cand.window.day === 'Monday' && dayClassCounts.Monday >= mondayMax) continue;
       if (breakStartMin !== null && breakEndMin !== null) {
         if (intervalsOverlap(cand.window.day, cand.window.start_minutes, cand.window.end_minutes, cand.window.day, breakStartMin, breakEndMin)) continue;
@@ -1152,6 +1280,7 @@ function runStage4Scheduling(prepData, classCandidates, config) {
     // Pass 2: Fallback to ensure 100% collision-free assignment if preferences were overly tight
     if (!placed) {
       for (const cand of candidates) {
+        if (isHolidayBlocked(cand.window.day)) continue; // STRICTLY SKIP DECLARED HOLIDAYS
         if (hasRoomConflict(cand.room.room_id, cand.window.day, cand.window.start_minutes, cand.window.end_minutes)) continue;
         if (hasTeacherConflict(cls.teacher_id, cand.window.day, cand.window.start_minutes, cand.window.end_minutes)) continue;
 
@@ -1173,6 +1302,7 @@ function runStage4Scheduling(prepData, classCandidates, config) {
       const candidates = classCandidates.get(cls.class_id) || [];
 
       for (const cand of candidates) {
+        if (isHolidayBlocked(cand.window.day)) continue;
         const rBookings = (roomBookings.get(cand.room.room_id) || []).filter(b =>
           intervalsOverlap(b.day, b.start_minutes, b.end_minutes, cand.window.day, cand.window.start_minutes, cand.window.end_minutes)
         );
@@ -1187,6 +1317,7 @@ function runStage4Scheduling(prepData, classCandidates, config) {
 
           let victimReplaced = false;
           for (const vCand of victimCandidates) {
+            if (isHolidayBlocked(vCand.window.day)) continue;
             if (vCand.room.room_id === cand.room.room_id && vCand.window.window_id === cand.window.window_id) continue;
             if (hasRoomConflict(vCand.room.room_id, vCand.window.day, vCand.window.start_minutes, vCand.window.end_minutes, victimCid)) continue;
             if (hasTeacherConflict(victimCls.teacher_id, vCand.window.day, vCand.window.start_minutes, vCand.window.end_minutes, victimCid)) continue;
@@ -2021,6 +2152,8 @@ function runSectionScheduling(section, prepData, globalLedger, config = {}) {
     const candidates = [];
     for (const room of candidateRooms) {
       for (const win of windows) {
+        const winDate = getAcademicDateForDay(win.day);
+        if (isHolidayBlocked(win.day, winDate.iso_date)) continue; // STRICTLY NEVER SCHEDULE ON DECLARED HOLIDAYS
         if (checkRoomConflict(room.room_id, win.day, win.start_minutes, win.end_minutes)) continue;
         if (checkTeacherConflict(cls.teacher_id, win.day, win.start_minutes, win.end_minutes, win.slot_ids)) continue;
         if (checkSectionConflict(cls.section_id, win.day, win.start_minutes, win.end_minutes)) continue;
@@ -2559,6 +2692,138 @@ function handleRequest(req, res) {
       'Content-Disposition': `attachment; filename="${secId ? `timetable_${secId}.csv` : 'timetable_all_sections.csv'}"`
     });
     res.end(csvContent);
+    return;
+  }
+
+  // 10. Get Academic Holidays
+  if (pathname === '/api/holidays' && req.method === 'GET') {
+    const holidays = loadHolidaysRegistry();
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ status: 'success', holidays }));
+    return;
+  }
+
+  // 10B. Save / Add Single Holiday
+  if (pathname === '/api/holidays/save' && req.method === 'POST') {
+    let body = '';
+    req.on('data', c => body += c);
+    req.on('end', () => {
+      try {
+        const payload = JSON.parse(body || '{}');
+        const h = payload.holiday || payload;
+        if (!h.name || !h.date) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Holiday name and date are required.' }));
+          return;
+        }
+
+        const d = new Date(h.date);
+        const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        const dayName = isNaN(d.getDay()) ? 'Monday' : dayNames[d.getDay()];
+
+        const cleanHoliday = {
+          id: h.id || `HOL_${Date.now()}`,
+          date: h.date,
+          day: h.day || dayName,
+          name: h.name.trim(),
+          type: h.type || 'Festival',
+          description: h.description || '',
+          block_classes: h.block_classes !== false,
+          active: h.active !== false
+        };
+
+        const holidays = loadHolidaysRegistry();
+        const idx = holidays.findIndex(item => item.id === cleanHoliday.id || item.date === cleanHoliday.date);
+        if (idx !== -1) {
+          holidays[idx] = cleanHoliday;
+        } else {
+          holidays.push(cleanHoliday);
+        }
+
+        saveHolidaysRegistry(holidays);
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ status: 'success', holiday: cleanHoliday, holidays }));
+      } catch (err) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // 10C. Batch Save All Holidays
+  if (pathname === '/api/holidays/save-all' && req.method === 'POST') {
+    let body = '';
+    req.on('data', c => body += c);
+    req.on('end', () => {
+      try {
+        const payload = JSON.parse(body || '{}');
+        const holidays = Array.isArray(payload.holidays) ? payload.holidays : [];
+        saveHolidaysRegistry(holidays);
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ status: 'success', holidays }));
+      } catch (err) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // 10D. Delete Holiday
+  if ((pathname === '/api/holidays/delete' || pathname.startsWith('/api/holidays/delete/')) && (req.method === 'POST' || req.method === 'DELETE')) {
+    let body = '';
+    req.on('data', c => body += c);
+    req.on('end', () => {
+      try {
+        const payload = JSON.parse(body || '{}');
+        const targetId = payload.id || pathname.replace('/api/holidays/delete/', '').trim();
+        let holidays = loadHolidaysRegistry();
+        holidays = holidays.filter(h => h.id !== targetId);
+        saveHolidaysRegistry(holidays);
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ status: 'success', deleted_id: targetId, holidays }));
+      } catch (err) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // 10E. Toggle Holiday
+  if (pathname === '/api/holidays/toggle' && req.method === 'POST') {
+    let body = '';
+    req.on('data', c => body += c);
+    req.on('end', () => {
+      try {
+        const payload = JSON.parse(body || '{}');
+        const targetId = payload.id;
+        const holidays = loadHolidaysRegistry();
+        const item = holidays.find(h => h.id === targetId);
+        if (item) {
+          if (payload.active !== undefined) item.active = Boolean(payload.active);
+          if (payload.block_classes !== undefined) item.block_classes = Boolean(payload.block_classes);
+          saveHolidaysRegistry(holidays);
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ status: 'success', holiday: item, holidays }));
+        } else {
+          res.writeHead(404, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Holiday not found' }));
+        }
+      } catch (err) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // 10F. Reset Holidays to Defaults
+  if (pathname === '/api/holidays/reset-defaults' && req.method === 'POST') {
+    saveHolidaysRegistry(DEFAULT_HOLIDAYS);
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ status: 'success', holidays: DEFAULT_HOLIDAYS }));
     return;
   }
 

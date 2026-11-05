@@ -2756,6 +2756,207 @@ body {
 }
 
 /* --------------------------------------------------------------------------
+   11F. Academic Holidays & Festival Calendar Styles
+   -------------------------------------------------------------------------- */
+.holiday-banner-alert {
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  margin-bottom: 16px;
+}
+
+.holiday-add-card {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+
+.holiday-add-header {
+  margin-bottom: 10px;
+}
+
+.holiday-add-form-grid {
+  display: grid;
+  grid-template-columns: 140px 1fr 1fr 180px;
+  gap: 12px;
+}
+
+@media (max-width: 860px) {
+  .holiday-add-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.flex-align-end {
+  display: flex;
+  align-items: flex-end;
+}
+
+.holiday-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.holiday-table-wrap {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.holiday-list-table {
+  font-size: 12px;
+  width: 100%;
+  margin: 0;
+}
+
+.holiday-list-table th {
+  background: var(--bg-subtle);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.badge-festival {
+  background: rgba(245, 158, 11, 0.15);
+  color: #d97706;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  font-weight: 700;
+  font-size: 10.5px;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+
+.badge-gov {
+  background: rgba(59, 130, 246, 0.15);
+  color: #2563eb;
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  font-weight: 700;
+  font-size: 10.5px;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+
+.badge-inst {
+  background: rgba(168, 85, 247, 0.15);
+  color: #9333ea;
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  font-weight: 700;
+  font-size: 10.5px;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+
+.badge-break {
+  background: rgba(20, 184, 166, 0.15);
+  color: #0d9488;
+  border: 1px solid rgba(20, 184, 166, 0.35);
+  font-weight: 700;
+  font-size: 10.5px;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+
+/* Holiday Matrix Row & Cell Styling */
+.session-matrix-table tr.matrix-holiday-row {
+  background-color: rgba(245, 158, 11, 0.05) !important;
+}
+
+[data-theme="dark"] .session-matrix-table tr.matrix-holiday-row {
+  background-color: rgba(245, 158, 11, 0.08) !important;
+}
+
+.matrix-cell-holiday {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 8px;
+  text-align: center;
+  color: #d97706;
+  font-weight: 600;
+  font-size: 11px;
+  background: rgba(245, 158, 11, 0.09);
+  border-radius: 4px;
+  border: 1px dashed rgba(245, 158, 11, 0.4);
+}
+
+[data-theme="dark"] .matrix-cell-holiday {
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.15);
+  border-color: rgba(245, 158, 11, 0.5);
+}
+
+.matrix-holiday-tag {
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #b45309;
+}
+
+[data-theme="dark"] .matrix-holiday-tag {
+  color: #fde68a;
+}
+
+/* Weekly Column Holiday Card */
+.calendar-holiday-card {
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px dashed rgba(245, 158, 11, 0.45);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.holiday-card-icon {
+  font-size: 28px;
+}
+
+/* Month View Holiday Day Cell */
+.month-cell.holiday {
+  border-color: #f59e0b !important;
+  background-color: rgba(245, 158, 11, 0.08) !important;
+}
+
+.month-holiday-pill {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: rgba(245, 158, 11, 0.2);
+  color: #b45309;
+  display: inline-block;
+  margin-top: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+[data-theme="dark"] .month-holiday-pill {
+  color: #fde68a;
+}
+
+.holiday-highlight-card {
+  background: rgba(245, 158, 11, 0.07);
+  border: 1.5px dashed rgba(245, 158, 11, 0.45);
+}
+
+/* --------------------------------------------------------------------------
    12. Print Stylesheet (@media print)
    -------------------------------------------------------------------------- */
 @media print {
