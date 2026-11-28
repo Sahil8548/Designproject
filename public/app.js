@@ -33,6 +33,8 @@ const AppState = {
   selectedManagerSectionId: null,
   globalLedger: null,
   holidays: [],
+  masterData: null,
+  activeMasterDataTab: 'departments',
   availableTeachers: [],
   availableRooms: [],
   customPreferences: {
@@ -208,6 +210,13 @@ document.addEventListener('DOMContentLoaded', () => {
   fetchSections();
   fetchGlobalLedger();
   fetchHolidays();
+  
+  // Phase 1 Master Data, Unified Upload, Google Calendar & Timetable Editing
+  initUnifiedUploadControls();
+  initGoogleCalendarControls();
+  initTimetableEditingControls();
+  initMasterDataControls();
+  fetchMasterData();
 });
 
 // ============================================================================
@@ -261,7 +270,8 @@ function switchTab(tabId) {
   const viewMap = {
     'generate': 'viewGenerate',
     'timetable': 'viewTimetable',
-    'results': 'viewResults'
+    'results': 'viewResults',
+    'master-data': 'viewMasterData'
   };
 
   const targetEl = document.getElementById(viewMap[tabId]);
@@ -270,7 +280,9 @@ function switchTab(tabId) {
     targetEl.classList.add('active');
   }
 
-  if (tabId === 'timetable') {
+  if (tabId === 'master-data') {
+    fetchAndRenderMasterData();
+  } else if (tabId === 'timetable') {
     if (!AppState.activeRecords || AppState.activeRecords.length === 0) {
       loadActiveTimetable();
     } else {
@@ -1627,6 +1639,12 @@ function renderMasterCalendar(records) {
             <span>👥 ${r.student_count || 45} / ${r.room_capacity || 60}</span>
           </div>
         `;
+        // Click card or action button to edit
+        card.style.cursor = 'pointer';
+        card.title = 'Click to modify slot, faculty, classroom or cancel session';
+        card.addEventListener('click', () => {
+          openEditClassModal(r);
+        });
         col.appendChild(card);
       });
     }
@@ -3194,4 +3212,1096 @@ function renderHolidayTable(filterText = '') {
 
     tbody.appendChild(tr);
   });
+}
+
+
+// ============================================================================
+// 15. UNIFIED SINGLE-FILE UPLOAD & AUTOMATIC PREPROCESSOR
+// ============================================================================
+function initUnifiedUploadControls() {
+  const btnBrowse = document.getElementById('btnBrowseUnifiedFile');
+  const fileInput = document.getElementById('inputUnifiedScheduleFile');
+  const btnTemplate = document.getElementById('btnDownloadUnifiedTemplate');
+
+  if (btnBrowse && fileInput) {
+    btnBrowse.addEventListener('click', () => {
+      fileInput.click();
+    });
+
+    fileInput.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      const originalText = btnBrowse.innerHTML;
+      btnBrowse.disabled = true;
+      btnBrowse.innerHTML = '<span>⏳ Preprocessing &amp; Solving...</span>';
+
+      reader.onload = async (evt) => {
+        try {
+          const csvContent = evt.target.result;
+          const res = await fetch(apiUrl('/api/upload-unified'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              csvContent,
+              fileName: file.name
+            })
+          });
+
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.error || 'Failed to process unified timetable file');
+          }
+
+          // Ingest processed records into state
+          if (data.records && Array.isArray(data.records)) {
+            AppState.activeRecords = data.records;
+            AppState.comparisonMatrix = data.records;
+          }
+
+          if (data.sections && Array.isArray(data.sections)) {
+            AppState.sections = data.sections;
+            populateSectionSelector();
+          }
+
+          // Feedback alert with recognized vs ignored columns
+          const ignoredMsg = data.discardedColumns && data.discardedColumns.length > 0
+            ? `\n\nSafely Ignored / Discarded Unneeded Columns (${data.discardedColumns.length}): ${data.discardedColumns.join(', ')}`
+            : '';
+
+          alert(
+            `✅ Unified Schedule Preprocessed & Loaded Successfully!\n\n` +
+            `Processed: ${data.processedRows} timetable rows (${data.theoryRows} Theory, ${data.labRows} Lab)\n` +
+            `Sections: ${data.sectionsCount || 1}\n` +
+            `Recognized Required Attributes: ${data.recognizedColumns.join(', ')}` +
+            ignoredMsg
+          );
+
+          // Switch to timetable perspective to display results
+          switchTab('timetable');
+          renderActivePerspective();
+          fetchGlobalLedger();
+        } catch (err) {
+          alert('Unified Ingestion Error: ' + err.message);
+        } finally {
+          btnBrowse.disabled = false;
+          btnBrowse.innerHTML = originalText;
+          fileInput.value = '';
+        }
+      };
+
+      reader.readAsText(file);
+    });
+  }
+
+  if (btnTemplate) {
+    btnTemplate.addEventListener('click', () => {
+      downloadUnifiedTemplate();
+    });
+  }
+}
+
+function downloadUnifiedTemplate() {
+  const sampleCSV = [
+    'Department,Semester,Section,Course_Code,Course_Name,Credits,Theory_Hours,Lab_Hours,Continuous_Periods,Teacher_ID,Teacher_Name,Room_ID,Room_Name,Building,Room_Type,Capacity,Day,Start_Time,End_Time,Remarks_Ignored,Raw_Notes_Ignored',
+    'CSE,3rd Semester,CSE-A,CS-301,Data Structures & Algorithms,4,3,2,2,T001,Dr. Rajesh Sharma,LAB_CS1,Computing Lab 1,Aryabhatta Block A,Computer Lab,60,Monday,09:00,10:00,Audited,Internal notes',
+    'CSE,3rd Semester,CSE-A,CS-302,Database Management Systems,4,3,2,2,T002,Prof. Sunita Verma,R101,Lecture Hall 101,Aryabhatta Block A,Classroom,60,Monday,10:00,11:00,Regular,Internal notes',
+    'CSE,3rd Semester,CSE-A,CS-303,Computer Organization,3,3,0,1,T003,Dr. Amit Patel,R102,Lecture Hall 102,Aryabhatta Block A,Classroom,60,Monday,11:15,12:15,Regular,Internal notes',
+    'CSE,3rd Semester,CSE-A,CS-301,Data Structures Lab,2,0,2,2,T001,Dr. Rajesh Sharma,LAB_CS1,Computing Lab 1,Aryabhatta Block A,Computer Lab,60,Tuesday,14:00,16:00,2-hour block,Lab slot',
+    'IT,3rd Semester,IT-A,IT-301,Object Oriented Programming,4,3,2,2,T004,Dr. Priya Nair,LAB_IT1,Software Systems Lab,Ramanujan Block B,Computer Lab,60,Monday,09:00,10:00,Regular,Section IT',
+    'IT,3rd Semester,IT-A,IT-302,Web Technologies,4,3,2,2,T005,Prof. Vikram Malhotra,R201,Smart Classroom 201,Ramanujan Block B,Classroom,60,Monday,10:00,11:00,Regular,Section IT',
+    'ECE,3rd Semester,ECE-A,EC-301,Analog Electronics,4,3,2,2,T006,Dr. Sanjay Gupta,LAB_EC1,Hardware & Circuits Lab,Bhabha Block C,Electronics Lab,45,Monday,11:15,12:15,Regular,Circuits'
+  ].join('\n');
+
+  const blob = new Blob([sampleCSV], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'unified_all_in_one_timetable_template.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ============================================================================
+// 16. GOOGLE CALENDAR HOLIDAYS SYNC & DYNAMIC REBALANCING
+// ============================================================================
+function initGoogleCalendarControls() {
+  const btnSyncModal = document.getElementById('btnSyncGoogleCalendar');
+  const btnSyncMd = document.getElementById('btnSyncGoogleCalendarFromMd');
+
+  const handleGCalSync = async () => {
+    if (!confirm('Sync official Gazetted Holidays and Festivals from Google Calendar 2026?\n\nAny classes currently falling on declared holidays will be automatically rescheduled to open working slots.')) {
+      return;
+    }
+
+    const triggerBtn = btnSyncModal || btnSyncMd;
+    const oldHtml = triggerBtn ? triggerBtn.innerHTML : '';
+    if (triggerBtn) {
+      triggerBtn.disabled = true;
+      triggerBtn.innerHTML = '<span>⏳ Syncing Google Calendar...</span>';
+    }
+
+    try {
+      const res = await fetch(apiUrl('/api/holidays/sync-google-calendar'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to sync Google Calendar');
+
+      if (data.holidays) {
+        AppState.holidays = data.holidays;
+      }
+      if (data.active_timetable) {
+        AppState.activeRecords = data.active_timetable;
+        AppState.comparisonMatrix = data.active_timetable;
+      }
+
+      let msg = `✅ Google Calendar Holidays Synchronized! (${data.synced_count || data.total_holidays} Official Holidays)\n`;
+      if (data.rescheduled_classes && data.rescheduled_classes.length > 0) {
+        msg += `\n🔄 Automatic Conflict Rescheduler:\nShifted ${data.rescheduled_classes.length} class sessions that coincided with declared holidays into open working slots:`;
+        data.rescheduled_classes.slice(0, 4).forEach(rc => {
+          msg += `\n • ${rc.course_code}: ${rc.from_day} ${rc.from_time} ➔ ${rc.to_day} ${rc.to_time}`;
+        });
+        if (data.rescheduled_classes.length > 4) {
+          msg += `\n ... and ${data.rescheduled_classes.length - 4} more`;
+        }
+      } else {
+        msg += `\nZero holiday collisions detected. All active classes are on working days.`;
+      }
+
+      alert(msg);
+
+      updateHolidayBadges();
+      renderHolidayTable();
+      renderActivePerspective();
+      fetchGlobalLedger();
+      if (AppState.activeMasterDataTab === 'holidays') {
+        renderMdHolidays();
+      }
+    } catch (err) {
+      alert('Google Calendar Sync Error: ' + err.message);
+    } finally {
+      if (triggerBtn) {
+        triggerBtn.disabled = false;
+        triggerBtn.innerHTML = oldHtml;
+      }
+    }
+  };
+
+  if (btnSyncModal) btnSyncModal.addEventListener('click', handleGCalSync);
+  if (btnSyncMd) btnSyncMd.addEventListener('click', handleGCalSync);
+
+  const btnAddHolMd = document.getElementById('btnOpenAddHolidayModalFromMd');
+  if (btnAddHolMd) {
+    btnAddHolMd.addEventListener('click', () => {
+      const modal = document.getElementById('modalHolidayManager');
+      if (modal) modal.classList.remove('hidden');
+    });
+  }
+}
+
+// ============================================================================
+// 17. INTERACTIVE TIMETABLE MODIFICATION & DELETION
+// ============================================================================
+let currentEditingSession = null;
+
+function initTimetableEditingControls() {
+  const modal = document.getElementById('modalEditClassSchedule');
+  const btnClose = document.getElementById('btnCloseClassEditModal');
+  const btnCloseFooter = document.getElementById('btnCloseClassEditFooter');
+  const btnSave = document.getElementById('btnSubmitUpdateClass');
+  const btnDelete = document.getElementById('btnDeleteClassSession');
+
+  const hideModal = () => {
+    if (modal) modal.classList.add('hidden');
+    currentEditingSession = null;
+  };
+
+  if (btnClose) btnClose.addEventListener('click', hideModal);
+  if (btnCloseFooter) btnCloseFooter.addEventListener('click', hideModal);
+
+  if (btnSave) {
+    btnSave.addEventListener('click', async (e) => {
+      e.preventDefault();
+      if (!currentEditingSession) return;
+
+      const alertBox = document.getElementById('classEditAlert');
+      if (alertBox) alertBox.classList.add('hidden');
+
+      const day = document.getElementById('editClassDay').value;
+      const startTime = document.getElementById('editClassStartTime').value;
+      const roomId = document.getElementById('editClassRoom').value;
+      const roomSelect = document.getElementById('editClassRoom');
+      const roomName = roomSelect.options[roomSelect.selectedIndex]?.dataset.roomName || roomId;
+      const teacherId = document.getElementById('editClassTeacher').value;
+      const teacherSelect = document.getElementById('editClassTeacher');
+      const teacherName = teacherSelect.options[teacherSelect.selectedIndex]?.dataset.teacherName || teacherId;
+
+      const payload = {
+        id: document.getElementById('editClassId').value,
+        section_id: document.getElementById('editClassSectionId').value,
+        day,
+        start_time: startTime,
+        room_id: roomId,
+        room_name: roomName,
+        teacher_id: teacherId,
+        teacher_name: teacherName
+      };
+
+      btnSave.disabled = true;
+      btnSave.innerText = 'Checking Conflicts...';
+
+      try {
+        const res = await fetch(apiUrl('/api/timetable/update-class'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          if (alertBox) {
+            alertBox.innerText = '❌ Conflict Warning: ' + (data.error || 'Cannot reschedule class to this slot');
+            alertBox.classList.remove('hidden');
+          } else {
+            alert('Conflict: ' + data.error);
+          }
+          return;
+        }
+
+        // Successfully updated session
+        if (data.updated_session) {
+          const idx = AppState.activeRecords.findIndex(r =>
+            String(r.id || r.unique_id) === String(payload.id) ||
+            (r.course_code === currentEditingSession.course_code && r.day === currentEditingSession.day && r.start_time === currentEditingSession.start_time)
+          );
+          if (idx !== -1) {
+            AppState.activeRecords[idx] = { ...AppState.activeRecords[idx], ...data.updated_session };
+          }
+        }
+
+        hideModal();
+        alert('✅ Class session updated successfully with zero conflicts!');
+        renderActivePerspective();
+        fetchGlobalLedger();
+      } catch (err) {
+        if (alertBox) {
+          alertBox.innerText = 'Network error: ' + err.message;
+          alertBox.classList.remove('hidden');
+        } else {
+          alert('Update error: ' + err.message);
+        }
+      } finally {
+        btnSave.disabled = false;
+        btnSave.innerText = '💾 Save Changes';
+      }
+    });
+  }
+
+  if (btnDelete) {
+    btnDelete.addEventListener('click', async () => {
+      if (!currentEditingSession) return;
+      if (!confirm(`Are you sure you want to cancel and delete the scheduled class for "${currentEditingSession.course_name}" on ${currentEditingSession.day} at ${currentEditingSession.start_time}?`)) {
+        return;
+      }
+
+      const id = document.getElementById('editClassId').value;
+      const section_id = document.getElementById('editClassSectionId').value;
+
+      try {
+        const res = await fetch(apiUrl('/api/timetable/delete-class'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, section_id })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to delete class session');
+
+        AppState.activeRecords = AppState.activeRecords.filter(r =>
+          String(r.id || r.unique_id) !== String(id) &&
+          !(r.course_code === currentEditingSession.course_code && r.day === currentEditingSession.day && r.start_time === currentEditingSession.start_time)
+        );
+
+        hideModal();
+        alert('🗑️ Class session successfully removed and freed from global registry.');
+        renderActivePerspective();
+        fetchGlobalLedger();
+      } catch (err) {
+        alert('Delete error: ' + err.message);
+      }
+    });
+  }
+}
+
+function openEditClassModal(record) {
+  if (!record) return;
+  currentEditingSession = record;
+
+  const modal = document.getElementById('modalEditClassSchedule');
+  if (!modal) return;
+
+  const alertBox = document.getElementById('classEditAlert');
+  if (alertBox) alertBox.classList.add('hidden');
+
+  document.getElementById('editClassId').value = record.id || record.unique_id || '';
+  document.getElementById('editClassSectionId').value = record.section_id || record.section_name || '';
+  document.getElementById('editClassCourseDisplay').value = `${record.course_code || ''} - ${record.course_name || ''} ${record.section_name ? `(${record.section_name})` : ''}`;
+  document.getElementById('editClassDay').value = record.day || 'Monday';
+  document.getElementById('editClassStartTime').value = record.start_time || '09:00';
+  document.getElementById('editClassDuration').value = `${record.duration_minutes || 60} mins`;
+
+  // Populate Rooms
+  const roomSelect = document.getElementById('editClassRoom');
+  roomSelect.innerHTML = '';
+  const rooms = (AppState.masterData && AppState.masterData.rooms) || [];
+  if (rooms.length > 0) {
+    rooms.forEach(rm => {
+      const opt = document.createElement('option');
+      opt.value = rm.id;
+      opt.dataset.roomName = rm.name;
+      opt.textContent = `${rm.name} (${rm.building || 'Campus'} - ${rm.type}, Cap: ${rm.capacity})`;
+      if (rm.id === record.room_id || rm.name === record.room_name) opt.selected = true;
+      roomSelect.appendChild(opt);
+    });
+  } else {
+    const opt = document.createElement('option');
+    opt.value = record.room_id || 'R101';
+    opt.dataset.roomName = record.room_name || 'Room 101';
+    opt.textContent = record.room_name || 'Room 101';
+    opt.selected = true;
+    roomSelect.appendChild(opt);
+  }
+
+  // Populate Faculty
+  const teacherSelect = document.getElementById('editClassTeacher');
+  teacherSelect.innerHTML = '';
+  const teachers = (AppState.masterData && AppState.masterData.teachers) || [];
+  if (teachers.length > 0) {
+    teachers.forEach(tch => {
+      const opt = document.createElement('option');
+      opt.value = tch.id;
+      opt.dataset.teacherName = tch.name;
+      opt.textContent = `${tch.name} (${tch.primary_department_id || 'Faculty'} - Max ${tch.max_weekly_load}h)`;
+      if (tch.id === record.teacher_id || tch.name === record.teacher_name) opt.selected = true;
+      teacherSelect.appendChild(opt);
+    });
+  } else {
+    const opt = document.createElement('option');
+    opt.value = record.teacher_id || 'T001';
+    opt.dataset.teacherName = record.teacher_name || 'Faculty Member';
+    opt.textContent = record.teacher_name || 'Faculty Member';
+    opt.selected = true;
+    teacherSelect.appendChild(opt);
+  }
+
+  modal.classList.remove('hidden');
+}
+
+// ============================================================================
+// 18. PHASE 1 MASTER DATA MANAGEMENT STUDIO
+// ============================================================================
+function initMasterDataControls() {
+  // Master Tab switching
+  const tabs = document.querySelectorAll('.master-tab-btn');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const targetPanel = tab.dataset.masterTab;
+      AppState.activeMasterDataTab = targetPanel;
+
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+
+      document.querySelectorAll('.master-panel').forEach(p => {
+        p.classList.add('hidden');
+        p.classList.remove('active');
+      });
+
+      const panelEl = document.getElementById(`panelMd${capitalizeFirstLetter(targetPanel)}`);
+      if (panelEl) {
+        panelEl.classList.remove('hidden');
+        panelEl.classList.add('active');
+      }
+
+      renderCurrentMasterPanel(targetPanel);
+    });
+  });
+
+  // Action Bar Buttons
+  const btnReset = document.getElementById('btnResetMasterDataDefaults');
+  if (btnReset) {
+    btnReset.addEventListener('click', async () => {
+      if (!confirm('Reset all college departments, sections, subjects, faculty and rooms to institution defaults?')) return;
+      try {
+        const res = await fetch(apiUrl('/api/master-data/reset-defaults'), { method: 'POST' });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.error || 'Failed to reset master data');
+        alert('Master data reset to verified institutional defaults.');
+        fetchMasterData(() => fetchAndRenderMasterData());
+      } catch (e) {
+        alert('Reset error: ' + e.message);
+      }
+    });
+  }
+
+  const btnSync = document.getElementById('btnSyncSchedulerMasterData');
+  if (btnSync) {
+    btnSync.addEventListener('click', async () => {
+      try {
+        const res = await fetch(apiUrl('/api/master-data/sync-scheduler'), { method: 'POST' });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.error || 'Failed to sync with scheduler');
+        alert(`✅ Master data synchronized into active scheduler dataset!\n\nClasses: ${d.classes_synced}\nRooms: ${d.rooms_synced}\nTeachers: ${d.teachers_synced}`);
+      } catch (e) {
+        alert('Sync error: ' + e.message);
+      }
+    });
+  }
+
+  // Modals wire up
+  initMasterDataModals();
+}
+
+function capitalizeFirstLetter(string) {
+  if (!string) return '';
+  if (string === 'time-structure') return 'TimeStructure';
+  return string.charAt(0).toUpperCase() + string.slice(1);
+}
+
+async function fetchMasterData(callback) {
+  try {
+    const res = await fetch(apiUrl('/api/master-data/all'));
+    if (!res.ok) return;
+    const data = await res.json();
+    AppState.masterData = data;
+
+    // Update count badges
+    if (document.getElementById('mdCountDepts')) document.getElementById('mdCountDepts').innerText = (data.departments || []).length;
+    if (document.getElementById('mdCountSections')) document.getElementById('mdCountSections').innerText = (data.sections || []).length;
+    if (document.getElementById('mdCountSubjects')) document.getElementById('mdCountSubjects').innerText = (data.subjects || []).length;
+    if (document.getElementById('mdCountTeachers')) document.getElementById('mdCountTeachers').innerText = (data.teachers || []).length;
+    if (document.getElementById('mdCountRooms')) document.getElementById('mdCountRooms').innerText = (data.rooms || []).length;
+    if (document.getElementById('mdCountHolidays')) document.getElementById('mdCountHolidays').innerText = (data.holidays || []).length;
+
+    if (callback) callback(data);
+  } catch (e) {
+    console.error('Failed to load master data:', e);
+  }
+}
+
+function fetchAndRenderMasterData(preferredTab) {
+  const tab = preferredTab || AppState.activeMasterDataTab || 'departments';
+  fetchMasterData(() => {
+    renderCurrentMasterPanel(tab);
+  });
+}
+
+function renderCurrentMasterPanel(tab) {
+  if (tab === 'departments') renderMdDepartments();
+  else if (tab === 'sections') renderMdSections();
+  else if (tab === 'subjects') renderMdSubjects();
+  else if (tab === 'teachers') renderMdTeachers();
+  else if (tab === 'rooms') renderMdRooms();
+  else if (tab === 'time-structure') renderMdTimeStructure();
+  else if (tab === 'holidays') renderMdHolidays();
+}
+
+// ----------------------------------------------------------------------------
+// Render Departments Table
+// ----------------------------------------------------------------------------
+function renderMdDepartments() {
+  const tbody = document.getElementById('tbodyDepartments');
+  if (!tbody || !AppState.masterData) return;
+  tbody.innerHTML = '';
+
+  const list = AppState.masterData.departments || [];
+  if (list.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">No departments found. Click "+ Add Department" to create one.</td></tr>';
+    return;
+  }
+
+  list.forEach(dept => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><span class="badge badge-neutral font-mono font-bold">${dept.code}</span></td>
+      <td><strong>${dept.name}</strong></td>
+      <td>${dept.hod || '<span class="text-muted">Not Assigned</span>'}</td>
+      <td>${dept.email ? `<a href="mailto:${dept.email}" class="text-muted font-mono" style="font-size: 11px;">${dept.email}</a>` : '-'}</td>
+      <td><span style="display:inline-block; width: 18px; height: 18px; border-radius: 4px; background: ${dept.color || '#3b82f6'}; border: 1px solid rgba(0,0,0,0.1);"></span></td>
+      <td style="text-align: center;"><span class="badge badge-success">Active</span></td>
+      <td style="text-align: center;">
+        <button class="btn btn-xs btn-ghost btn-del-dept text-error" data-id="${dept.id}" title="Delete Department">🗑️</button>
+      </td>
+    `;
+    const delBtn = tr.querySelector('.btn-del-dept');
+    if (delBtn) {
+      delBtn.addEventListener('click', async () => {
+        if (!confirm(`Delete department "${dept.name}" (${dept.code})?`)) return;
+        try {
+          const res = await fetch(apiUrl('/api/master-data/departments/delete'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: dept.id })
+          });
+          if (res.ok) fetchAndRenderMasterData('departments');
+        } catch (e) { alert('Delete failed: ' + e.message); }
+      });
+    }
+    tbody.appendChild(tr);
+  });
+}
+
+// ----------------------------------------------------------------------------
+// Render Sections Table
+// ----------------------------------------------------------------------------
+function renderMdSections() {
+  const tbody = document.getElementById('tbodySections');
+  if (!tbody || !AppState.masterData) return;
+  tbody.innerHTML = '';
+
+  const list = AppState.masterData.sections || [];
+  if (list.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">No sections configured.</td></tr>';
+    return;
+  }
+
+  list.forEach(sec => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><span class="badge badge-neutral font-mono">${sec.id}</span></td>
+      <td><strong>${sec.name}</strong></td>
+      <td><span class="badge badge-dept" style="background: rgba(59,130,246,0.15); color: #3b82f6;">${sec.department_id || 'ENGG'}</span></td>
+      <td>${sec.degree || 'B.Tech'} (${sec.semester || '3rd Sem'})</td>
+      <td style="text-align: center;"><span class="font-mono font-bold">${sec.student_strength || 60}</span></td>
+      <td style="text-align: center;"><span class="badge badge-neutral">${(sec.subjects || []).length} Courses</span></td>
+      <td style="text-align: center;">
+        <button class="btn btn-xs btn-ghost btn-del-sec text-error" data-id="${sec.id}" title="Delete Section">🗑️</button>
+      </td>
+    `;
+    const delBtn = tr.querySelector('.btn-del-sec');
+    if (delBtn) {
+      delBtn.addEventListener('click', async () => {
+        if (!confirm(`Delete section "${sec.name}"?`)) return;
+        try {
+          const res = await fetch(apiUrl('/api/master-data/sections/delete'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: sec.id })
+          });
+          if (res.ok) fetchAndRenderMasterData('sections');
+        } catch (e) { alert('Delete failed: ' + e.message); }
+      });
+    }
+    tbody.appendChild(tr);
+  });
+}
+
+// ----------------------------------------------------------------------------
+// Render Subjects Table
+// ----------------------------------------------------------------------------
+function renderMdSubjects() {
+  const tbody = document.getElementById('tbodySubjects');
+  if (!tbody || !AppState.masterData) return;
+  tbody.innerHTML = '';
+
+  const list = AppState.masterData.subjects || [];
+  if (list.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted py-4">No subjects found.</td></tr>';
+    return;
+  }
+
+  list.forEach(sub => {
+    const tr = document.createElement('tr');
+    const labBadge = sub.lab_hours > 0 ? `<span class="badge badge-warning">${sub.lab_type || 'Lab'} (${sub.lab_hours}h)</span>` : '<span class="text-muted text-xs">None (Theory)</span>';
+    const continuousBadge = sub.continuous_periods > 1
+      ? `<span class="badge badge-primary font-mono">${sub.continuous_periods} Periods Block</span>`
+      : '<span class="badge badge-neutral font-mono">1 Period</span>';
+
+    tr.innerHTML = `
+      <td><span class="badge badge-neutral font-mono font-bold">${sub.code}</span></td>
+      <td><strong>${sub.name}</strong></td>
+      <td><span class="badge badge-dept" style="background: rgba(59,130,246,0.15); color: #3b82f6;">${sub.department_id}</span></td>
+      <td>${sub.semester}</td>
+      <td style="text-align: center;"><span class="font-mono font-bold">${sub.theory_hours}</span></td>
+      <td style="text-align: center;"><span class="font-mono">${sub.lab_hours || 0}</span></td>
+      <td>${labBadge}</td>
+      <td style="text-align: center;">${continuousBadge}</td>
+      <td style="text-align: center;"><span class="font-mono font-bold">${sub.credits || 4}</span></td>
+      <td style="text-align: center;">
+        <button class="btn btn-xs btn-ghost btn-del-sub text-error" data-id="${sub.id}" title="Delete Subject">🗑️</button>
+      </td>
+    `;
+    const delBtn = tr.querySelector('.btn-del-sub');
+    if (delBtn) {
+      delBtn.addEventListener('click', async () => {
+        if (!confirm(`Delete subject "${sub.name}" (${sub.code})?`)) return;
+        try {
+          const res = await fetch(apiUrl('/api/master-data/subjects/delete'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: sub.id })
+          });
+          if (res.ok) fetchAndRenderMasterData('subjects');
+        } catch (e) { alert('Delete failed: ' + e.message); }
+      });
+    }
+    tbody.appendChild(tr);
+  });
+}
+
+// ----------------------------------------------------------------------------
+// Render Teachers Table
+// ----------------------------------------------------------------------------
+function renderMdTeachers() {
+  const tbody = document.getElementById('tbodyTeachers');
+  if (!tbody || !AppState.masterData) return;
+  tbody.innerHTML = '';
+
+  const list = AppState.masterData.teachers || [];
+  if (list.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-4">No teachers configured.</td></tr>';
+    return;
+  }
+
+  list.forEach(tch => {
+    const tr = document.createElement('tr');
+    const crossBranchBadge = tch.cross_branch_allowed !== false
+      ? '<span class="badge badge-success">Allowed</span>'
+      : '<span class="badge badge-neutral">Dept Only</span>';
+
+    tr.innerHTML = `
+      <td><span class="badge badge-neutral font-mono">${tch.id}</span></td>
+      <td><strong>${tch.name}</strong></td>
+      <td><span class="badge badge-dept" style="background: rgba(59,130,246,0.15); color: #3b82f6;">${tch.primary_department_id}</span></td>
+      <td>${tch.designation || 'Faculty'}${tch.qualification ? ` <span class="text-muted text-xs">(${tch.qualification})</span>` : ''}</td>
+      <td style="text-align: center;"><span class="font-mono font-bold">${tch.max_weekly_load}h / wk</span></td>
+      <td style="text-align: center;">${crossBranchBadge}</td>
+      <td><div class="flex-align-center gap-1 flex-wrap">${(tch.subjects_can_teach || []).map(s => `<span class="badge badge-neutral font-mono" style="font-size:10px;">${s}</span>`).join('')}</div></td>
+      <td><span class="text-xs text-muted font-mono">${(tch.preferred_slots || []).join(', ') || 'Any'}</span></td>
+      <td style="text-align: center;">
+        <button class="btn btn-xs btn-ghost btn-del-tch text-error" data-id="${tch.id}" title="Delete Teacher">🗑️</button>
+      </td>
+    `;
+    const delBtn = tr.querySelector('.btn-del-tch');
+    if (delBtn) {
+      delBtn.addEventListener('click', async () => {
+        if (!confirm(`Delete faculty "${tch.name}"?`)) return;
+        try {
+          const res = await fetch(apiUrl('/api/master-data/teachers/delete'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: tch.id })
+          });
+          if (res.ok) fetchAndRenderMasterData('teachers');
+        } catch (e) { alert('Delete failed: ' + e.message); }
+      });
+    }
+    tbody.appendChild(tr);
+  });
+}
+
+// ----------------------------------------------------------------------------
+// Render Rooms Table
+// ----------------------------------------------------------------------------
+function renderMdRooms() {
+  const tbody = document.getElementById('tbodyRooms');
+  if (!tbody || !AppState.masterData) return;
+  tbody.innerHTML = '';
+
+  const list = AppState.masterData.rooms || [];
+  if (list.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-4">No classrooms or laboratories configured.</td></tr>';
+    return;
+  }
+
+  list.forEach(rm => {
+    const tr = document.createElement('tr');
+    const isLabBadge = rm.is_lab
+      ? '<span class="badge badge-warning">🔬 Lab</span>'
+      : '<span class="badge badge-neutral">Classroom</span>';
+
+    tr.innerHTML = `
+      <td><span class="badge badge-neutral font-mono font-bold">${rm.id}</span></td>
+      <td><strong>${rm.name}</strong></td>
+      <td>${rm.building || 'Campus'}${rm.floor ? ` (${rm.floor})` : ''}</td>
+      <td><span class="badge badge-dept" style="background: rgba(16,185,129,0.15); color: #10b981;">${rm.type}</span></td>
+      <td style="text-align: center;"><span class="font-mono font-bold">${rm.capacity}</span></td>
+      <td>${rm.department_id || 'SHARED'}</td>
+      <td style="text-align: center;">${isLabBadge}</td>
+      <td style="text-align: center;">
+        <button class="btn btn-xs btn-ghost btn-del-rm text-error" data-id="${rm.id}" title="Delete Room">🗑️</button>
+      </td>
+    `;
+    const delBtn = tr.querySelector('.btn-del-rm');
+    if (delBtn) {
+      delBtn.addEventListener('click', async () => {
+        if (!confirm(`Delete room "${rm.name}" (${rm.id})?`)) return;
+        try {
+          const res = await fetch(apiUrl('/api/master-data/rooms/delete'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: rm.id })
+          });
+          if (res.ok) fetchAndRenderMasterData('rooms');
+        } catch (e) { alert('Delete failed: ' + e.message); }
+      });
+    }
+    tbody.appendChild(tr);
+  });
+}
+
+// ----------------------------------------------------------------------------
+// Render Time Structure & Slots Ribbon
+// ----------------------------------------------------------------------------
+function renderMdTimeStructure() {
+  const ribbon = document.getElementById('tsSlotsRibbon');
+  if (!ribbon || !AppState.masterData || !AppState.masterData.time_structure) return;
+  ribbon.innerHTML = '';
+
+  const ts = AppState.masterData.time_structure;
+  const periods = ts.periods || [];
+
+  periods.forEach(p => {
+    const chip = document.createElement('div');
+    chip.className = 'slot-preview-chip';
+    chip.innerHTML = `
+      <div class="slot-chip-period">P${p.period}</div>
+      <div class="slot-chip-time">${p.start} - ${p.end}</div>
+      <div class="slot-chip-type">Period</div>
+    `;
+    ribbon.appendChild(chip);
+
+    // If break after this period
+    if (ts.short_break && ts.short_break.enabled && ts.short_break.after_period === p.period) {
+      const bChip = document.createElement('div');
+      bChip.className = 'slot-preview-chip break-chip';
+      bChip.innerHTML = `
+        <div class="slot-chip-period">☕</div>
+        <div class="slot-chip-time">${ts.short_break.duration_minutes}m</div>
+        <div class="slot-chip-type">${ts.short_break.name}</div>
+      `;
+      ribbon.appendChild(bChip);
+    }
+
+    if (ts.lunch_break && ts.lunch_break.enabled && ts.lunch_break.after_period === p.period) {
+      const lChip = document.createElement('div');
+      lChip.className = 'slot-preview-chip lunch-chip';
+      lChip.innerHTML = `
+        <div class="slot-chip-period">🍱</div>
+        <div class="slot-chip-time">${ts.lunch_break.duration_minutes}m</div>
+        <div class="slot-chip-type">${ts.lunch_break.name}</div>
+      `;
+      ribbon.appendChild(lChip);
+    }
+  });
+}
+
+// ----------------------------------------------------------------------------
+// Render Holidays Table inside Master Data
+// ----------------------------------------------------------------------------
+function renderMdHolidays() {
+  const tbody = document.getElementById('tbodyMdHolidays');
+  if (!tbody || !AppState.masterData) return;
+  tbody.innerHTML = '';
+
+  const list = AppState.masterData.holidays || [];
+  if (list.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">No declared holidays in the academic calendar.</td></tr>';
+    return;
+  }
+
+  list.forEach(h => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><span class="font-mono font-bold">${h.date}</span></td>
+      <td>${h.day_of_week || '-'}</td>
+      <td><strong>${h.type === 'Festival' ? '🎉' : '🏛️'} ${h.name}</strong></td>
+      <td><span class="badge ${h.type === 'Festival' ? 'badge-festival' : 'badge-gov'}">${h.type}</span></td>
+      <td><span class="text-xs text-muted">${h.description || '-'}</span></td>
+      <td style="text-align: center;">
+        <label class="toggle-switch-compact">
+          <input type="checkbox" class="md-hol-toggle" ${h.block_classes !== false ? 'checked' : ''}>
+          <span class="toggle-slider"></span>
+        </label>
+      </td>
+      <td style="text-align: center;">
+        <button class="btn btn-xs btn-ghost text-error btn-del-md-hol" title="Delete Holiday">🗑️</button>
+      </td>
+    `;
+
+    const toggle = tr.querySelector('.md-hol-toggle');
+    if (toggle) {
+      toggle.addEventListener('change', async () => {
+        try {
+          await fetch(apiUrl('/api/holidays/toggle'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: h.id, block_classes: toggle.checked })
+          });
+          h.block_classes = toggle.checked;
+          updateHolidayBadges();
+          renderActivePerspective();
+        } catch (e) { console.error('Toggle fail:', e); }
+      });
+    }
+
+    const delBtn = tr.querySelector('.btn-del-md-hol');
+    if (delBtn) {
+      delBtn.addEventListener('click', async () => {
+        if (!confirm(`Delete holiday "${h.name}"?`)) return;
+        try {
+          const res = await fetch(apiUrl('/api/holidays/delete'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: h.id })
+          });
+          if (res.ok) {
+            fetchMasterData(() => renderMdHolidays());
+            fetchHolidays();
+          }
+        } catch (e) { alert('Delete failed: ' + e.message); }
+      });
+    }
+
+    tbody.appendChild(tr);
+  });
+}
+
+// ----------------------------------------------------------------------------
+// Master Data CRUD Modals Initialization
+// ----------------------------------------------------------------------------
+function initMasterDataModals() {
+  // 1. Add Department Modal
+  const btnOpenDept = document.getElementById('btnOpenAddDeptModal');
+  const modalDept = document.getElementById('modalEditDept');
+  const btnCloseDept = document.getElementById('btnCloseDeptModal');
+  const btnCloseDeptFooter = document.getElementById('btnCloseDeptModalFooter');
+  const btnSaveDept = document.getElementById('btnSaveDeptSubmit');
+
+  if (btnOpenDept && modalDept) {
+    btnOpenDept.addEventListener('click', () => {
+      document.getElementById('formEditDept').reset();
+      document.getElementById('mdDeptId').value = '';
+      modalDept.classList.remove('hidden');
+    });
+  }
+  if (btnCloseDept) btnCloseDept.addEventListener('click', () => modalDept.classList.add('hidden'));
+  if (btnCloseDeptFooter) btnCloseDeptFooter.addEventListener('click', () => modalDept.classList.add('hidden'));
+
+  if (btnSaveDept) {
+    btnSaveDept.addEventListener('click', async (e) => {
+      e.preventDefault();
+      const code = document.getElementById('mdDeptCode').value.trim();
+      const name = document.getElementById('mdDeptName').value.trim();
+      if (!code || !name) { alert('Please enter code and department name.'); return; }
+
+      const record = {
+        id: document.getElementById('mdDeptId').value || `DEPT_${code.toUpperCase()}`,
+        code: code.toUpperCase(),
+        name,
+        hod: document.getElementById('mdDeptHod').value.trim(),
+        email: document.getElementById('mdDeptEmail').value.trim(),
+        color: document.getElementById('mdDeptColor').value
+      };
+
+      try {
+        const res = await fetch(apiUrl('/api/master-data/departments/save'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(record)
+        });
+        if (!res.ok) throw new Error('Failed to save department');
+        modalDept.classList.add('hidden');
+        fetchAndRenderMasterData('departments');
+      } catch (err) { alert('Save error: ' + err.message); }
+    });
+  }
+
+  // 2. Add Subject Modal
+  const btnOpenSub = document.getElementById('btnOpenAddSubjectModal');
+  const modalSub = document.getElementById('modalEditSubject');
+  const btnCloseSub = document.getElementById('btnCloseSubModal');
+  const btnCloseSubFooter = document.getElementById('btnCloseSubModalFooter');
+  const btnSaveSub = document.getElementById('btnSaveSubSubmit');
+
+  if (btnOpenSub && modalSub) {
+    btnOpenSub.addEventListener('click', () => {
+      document.getElementById('formEditSubject').reset();
+      document.getElementById('mdSubId').value = '';
+
+      // Populate department select
+      const deptSel = document.getElementById('mdSubDept');
+      deptSel.innerHTML = '';
+      ((AppState.masterData && AppState.masterData.departments) || []).forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d.code;
+        opt.textContent = `${d.name} (${d.code})`;
+        deptSel.appendChild(opt);
+      });
+
+      modalSub.classList.remove('hidden');
+    });
+  }
+  if (btnCloseSub) btnCloseSub.addEventListener('click', () => modalSub.classList.add('hidden'));
+  if (btnCloseSubFooter) btnCloseSubFooter.addEventListener('click', () => modalSub.classList.add('hidden'));
+
+  if (btnSaveSub) {
+    btnSaveSub.addEventListener('click', async (e) => {
+      e.preventDefault();
+      const code = document.getElementById('mdSubCode').value.trim();
+      const name = document.getElementById('mdSubName').value.trim();
+      if (!code || !name) { alert('Please enter course code and title.'); return; }
+
+      const record = {
+        id: document.getElementById('mdSubId').value || `SUB_${code.replace(/[^a-zA-Z0-9]/g, '_')}`,
+        code,
+        name,
+        department_id: document.getElementById('mdSubDept').value,
+        semester: document.getElementById('mdSubSemester').value,
+        credits: parseInt(document.getElementById('mdSubCredits').value) || 4,
+        theory_hours: parseInt(document.getElementById('mdSubTheoryHours').value) || 3,
+        lab_hours: parseInt(document.getElementById('mdSubLabHours').value) || 0,
+        lab_type: document.getElementById('mdSubLabType').value,
+        continuous_periods: parseInt(document.getElementById('mdSubContinuous').value) || 1,
+        description: document.getElementById('mdSubDesc').value.trim()
+      };
+
+      try {
+        const res = await fetch(apiUrl('/api/master-data/subjects/save'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(record)
+        });
+        if (!res.ok) throw new Error('Failed to save subject');
+        modalSub.classList.add('hidden');
+        fetchAndRenderMasterData('subjects');
+      } catch (err) { alert('Save error: ' + err.message); }
+    });
+  }
+
+  // 3. Add Teacher Modal
+  const btnOpenTch = document.getElementById('btnOpenAddTeacherModal');
+  const modalTch = document.getElementById('modalEditTeacher');
+  const btnCloseTch = document.getElementById('btnCloseTchModal');
+  const btnCloseTchFooter = document.getElementById('btnCloseTchModalFooter');
+  const btnSaveTch = document.getElementById('btnSaveTchSubmit');
+
+  if (btnOpenTch && modalTch) {
+    btnOpenTch.addEventListener('click', () => {
+      document.getElementById('formEditTeacher').reset();
+
+      // Populate department select
+      const deptSel = document.getElementById('mdTchDept');
+      deptSel.innerHTML = '';
+      ((AppState.masterData && AppState.masterData.departments) || []).forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d.code;
+        opt.textContent = `${d.name} (${d.code})`;
+        deptSel.appendChild(opt);
+      });
+
+      modalTch.classList.remove('hidden');
+    });
+  }
+  if (btnCloseTch) btnCloseTch.addEventListener('click', () => modalTch.classList.add('hidden'));
+  if (btnCloseTchFooter) btnCloseTchFooter.addEventListener('click', () => modalTch.classList.add('hidden'));
+
+  if (btnSaveTch) {
+    btnSaveTch.addEventListener('click', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('mdTchId').value.trim();
+      const name = document.getElementById('mdTchName').value.trim();
+      if (!id || !name) { alert('Please enter faculty ID and name.'); return; }
+
+      const subjectsStr = document.getElementById('mdTchSubjects').value;
+      const subjectsList = subjectsStr.split(',').map(s => s.trim()).filter(Boolean);
+      const slotsStr = document.getElementById('mdTchPreferredSlots').value;
+      const slotsList = slotsStr ? slotsStr.split(',').map(s => s.trim()).filter(Boolean) : [];
+
+      const record = {
+        id,
+        name,
+        primary_department_id: document.getElementById('mdTchDept').value,
+        designation: document.getElementById('mdTchDesignation').value.trim(),
+        qualification: document.getElementById('mdTchQualification').value.trim(),
+        email: document.getElementById('mdTchEmail').value.trim(),
+        max_weekly_load: parseInt(document.getElementById('mdTchMaxLoad').value) || 18,
+        cross_branch_allowed: document.getElementById('mdTchCrossBranch').checked,
+        subjects_can_teach: subjectsList,
+        preferred_slots: slotsList
+      };
+
+      try {
+        const res = await fetch(apiUrl('/api/master-data/teachers/save'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(record)
+        });
+        if (!res.ok) throw new Error('Failed to save teacher');
+        modalTch.classList.add('hidden');
+        fetchAndRenderMasterData('teachers');
+      } catch (err) { alert('Save error: ' + err.message); }
+    });
+  }
+
+  // 4. Add Room Modal
+  const btnOpenRm = document.getElementById('btnOpenAddRoomModal');
+  const modalRm = document.getElementById('modalEditRoom');
+  const btnCloseRm = document.getElementById('btnCloseRoomModal');
+  const btnCloseRmFooter = document.getElementById('btnCloseRoomModalFooter');
+  const btnSaveRm = document.getElementById('btnSaveRoomSubmit');
+
+  if (btnOpenRm && modalRm) {
+    btnOpenRm.addEventListener('click', () => {
+      document.getElementById('formEditRoom').reset();
+
+      // Populate department select
+      const deptSel = document.getElementById('mdRoomDept');
+      deptSel.innerHTML = '<option value="SHARED">SHARED (All Departments)</option>';
+      ((AppState.masterData && AppState.masterData.departments) || []).forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d.code;
+        opt.textContent = `${d.name} (${d.code})`;
+        deptSel.appendChild(opt);
+      });
+
+      modalRm.classList.remove('hidden');
+    });
+  }
+  if (btnCloseRm) btnCloseRm.addEventListener('click', () => modalRm.classList.add('hidden'));
+  if (btnCloseRmFooter) btnCloseRmFooter.addEventListener('click', () => modalRm.classList.add('hidden'));
+
+  if (btnSaveRm) {
+    btnSaveRm.addEventListener('click', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('mdRoomId').value.trim();
+      const name = document.getElementById('mdRoomName').value.trim();
+      if (!id || !name) { alert('Please enter room ID and name.'); return; }
+
+      const record = {
+        id,
+        name,
+        building: document.getElementById('mdRoomBuilding').value.trim(),
+        floor: document.getElementById('mdRoomFloor').value.trim(),
+        type: document.getElementById('mdRoomType').value,
+        capacity: parseInt(document.getElementById('mdRoomCapacity').value) || 60,
+        department_id: document.getElementById('mdRoomDept').value,
+        is_lab: document.getElementById('mdRoomIsLab').checked
+      };
+
+      try {
+        const res = await fetch(apiUrl('/api/master-data/rooms/save'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(record)
+        });
+        if (!res.ok) throw new Error('Failed to save room');
+        modalRm.classList.add('hidden');
+        fetchAndRenderMasterData('rooms');
+      } catch (err) { alert('Save error: ' + err.message); }
+    });
+  }
 }

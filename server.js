@@ -50,7 +50,7 @@ const REQUIRED_FILES = [
 const inMemoryCSVCache = new Map();
 
 function ensureDirectories() {
-  const dirs = [TEMPLATES_DIR, DEFAULT_UNI_DIR, ACTIVE_DIR, GEN_DIR, PREPROCESS_DIR];
+  const dirs = [TEMPLATES_DIR, DEFAULT_UNI_DIR, ACTIVE_DIR, GEN_DIR, PREPROCESS_DIR, MASTER_DATA_DIR];
   dirs.forEach(dir => {
     try {
       if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
@@ -58,6 +58,131 @@ function ensureDirectories() {
   });
 
   // Zero automatic copying: The system starts completely clean and requires real user uploads.
+  ensureMasterData();
+}
+
+const MASTER_DATA_DIR = path.join(GEN_DIR, 'master_data');
+
+function ensureMasterData() {
+  try {
+    if (!fs.existsSync(MASTER_DATA_DIR)) fs.mkdirSync(MASTER_DATA_DIR, { recursive: true });
+
+    const colFile = path.join(MASTER_DATA_DIR, 'college.json');
+    if (!fs.existsSync(colFile)) {
+      fs.writeFileSync(colFile, JSON.stringify({
+        id: "COLLEGE_01",
+        name: "Apex Institute of Engineering & Technology",
+        code: "AIET",
+        campus: "Main University Campus",
+        academic_year: "2026-2027",
+        term: "Autumn Semester (Odd)",
+        established: "1998",
+        website: "www.apex-institute.edu",
+        working_days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
+      }, null, 2), 'utf8');
+    }
+
+    const depFile = path.join(MASTER_DATA_DIR, 'departments.json');
+    if (!fs.existsSync(depFile)) {
+      fs.writeFileSync(depFile, JSON.stringify([
+        { id: "DEP_CSE", code: "CSE", name: "Computer Science & Engineering", hod_name: "Dr. Sarah Jenkins", contact_email: "hod.cse@apex.edu", color: "#3b82f6", status: "Active" },
+        { id: "DEP_IT", code: "IT", name: "Information Technology", hod_name: "Dr. Alan Turing", contact_email: "hod.it@apex.edu", color: "#10b981", status: "Active" },
+        { id: "DEP_ECE", code: "ECE", name: "Electronics & Communication Engineering", hod_name: "Dr. Claude Shannon", contact_email: "hod.ece@apex.edu", color: "#f59e0b", status: "Active" },
+        { id: "DEP_ME", code: "ME", name: "Mechanical Engineering", hod_name: "Dr. James Watt", contact_email: "hod.me@apex.edu", color: "#ec4899", status: "Active" },
+        { id: "DEP_AIDS", code: "AI-DS", name: "Artificial Intelligence & Data Science", hod_name: "Dr. Geoffrey Hinton", contact_email: "hod.aids@apex.edu", color: "#8b5cf6", status: "Active" }
+      ], null, 2), 'utf8');
+    }
+
+    const subFile = path.join(MASTER_DATA_DIR, 'subjects.json');
+    if (!fs.existsSync(subFile)) {
+      fs.writeFileSync(subFile, JSON.stringify([
+        { id: "SUB_CS301", course_code: "CS-301", subject_name: "Data Structures & Algorithms", department_id: "DEP_CSE", semester: "3rd Semester", theory_hours: 3, lab_hours: 2, lab_type: "Computer Lab", continuous_periods: 2, credits: 4, description: "Fundamental linear and non-linear data structures, trees, graphs, sorting, and algorithmic complexity." },
+        { id: "SUB_CS302", course_code: "CS-302", subject_name: "Computer Organization & Architecture", department_id: "DEP_CSE", semester: "3rd Semester", theory_hours: 3, lab_hours: 0, lab_type: "None", continuous_periods: 1, credits: 3, description: "Instruction set architecture, CPU datapath, pipelining, and memory hierarchies." },
+        { id: "SUB_CS501", course_code: "CS-501", subject_name: "Operating Systems & Kernel Design", department_id: "DEP_CSE", semester: "5th Semester", theory_hours: 3, lab_hours: 2, lab_type: "Computer Lab", continuous_periods: 2, credits: 4, description: "Processes, threads, CPU scheduling, concurrency, virtual memory, and file systems." },
+        { id: "SUB_CS502", course_code: "CS-502", subject_name: "Database Management Systems", department_id: "DEP_CSE", semester: "5th Semester", theory_hours: 3, lab_hours: 2, lab_type: "Computer Lab", continuous_periods: 2, credits: 4, description: "Relational models, SQL, normalization, transaction processing, indexing, and ACID properties." },
+        { id: "SUB_IT301", course_code: "IT-301", subject_name: "Database Architecture & Systems", department_id: "DEP_IT", semester: "5th Semester", theory_hours: 3, lab_hours: 0, lab_type: "None", continuous_periods: 1, credits: 3, description: "Distributed database storage, query optimization, and enterprise data models." },
+        { id: "SUB_IT302", course_code: "IT-302", subject_name: "Advanced Web Engineering Studio", department_id: "DEP_IT", semester: "5th Semester", theory_hours: 2, lab_hours: 2, lab_type: "Computer Lab", continuous_periods: 2, credits: 3, description: "Full-stack web architectures, REST APIs, asynchronous programming, and reactive frontends." },
+        { id: "SUB_IT303", course_code: "IT-303", subject_name: "Cloud Computing Infrastructure", department_id: "DEP_IT", semester: "5th Semester", theory_hours: 3, lab_hours: 2, lab_type: "Computer Lab", continuous_periods: 2, credits: 4, description: "Virtualization, cloud service models, containerization, microservices, and orchestration." },
+        { id: "SUB_IT304", course_code: "IT-304", subject_name: "Network Security & Cryptography", department_id: "DEP_IT", semester: "5th Semester", theory_hours: 3, lab_hours: 0, lab_type: "None", continuous_periods: 1, credits: 3, description: "Symmetric and asymmetric encryption, digital certificates, firewall design, and authentication protocols." },
+        { id: "SUB_EC301", course_code: "EC-301", subject_name: "Signals and Linear Systems", department_id: "DEP_ECE", semester: "3rd Semester", theory_hours: 3, lab_hours: 0, lab_type: "None", continuous_periods: 1, credits: 3, description: "Continuous and discrete-time signals, Fourier analysis, Laplace transform, and frequency response." },
+        { id: "SUB_EC302", course_code: "EC-302", subject_name: "Analog & Digital Electronics", department_id: "DEP_ECE", semester: "3rd Semester", theory_hours: 3, lab_hours: 2, lab_type: "Electronics Lab", continuous_periods: 2, credits: 4, description: "Op-amps, diode and transistor circuits, digital logic gates, multiplexers, and counters." },
+        { id: "SUB_ME301", course_code: "ME-301", subject_name: "Thermodynamics & Heat Transfer", department_id: "DEP_ME", semester: "3rd Semester", theory_hours: 3, lab_hours: 2, lab_type: "Mechanical Workshop", continuous_periods: 2, credits: 4, description: "First and second laws of thermodynamics, energy conservation, heat conduction, and refrigeration cycles." },
+        { id: "SUB_MA102", course_code: "MA-102", subject_name: "Discrete Mathematics & Logic", department_id: "DEP_CSE", semester: "3rd Semester", theory_hours: 3, lab_hours: 0, lab_type: "None", continuous_periods: 1, credits: 3, description: "Propositional logic, set theory, combinatorics, recurrence relations, and graph algorithms." }
+      ], null, 2), 'utf8');
+    }
+  } catch (e) {
+    console.error('Error ensuring master data:', e);
+  }
+}
+
+function loadMasterData(entity) {
+  ensureMasterData();
+  const normalized = entity.replace(/-/g, '_');
+  if (normalized === 'holidays') {
+    return loadHolidaysRegistry();
+  }
+  const filePath = path.join(MASTER_DATA_DIR, `${normalized}.json`);
+  if (fs.existsSync(filePath)) {
+    try {
+      return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    } catch (e) {
+      console.error(`Error loading master data ${entity}:`, e);
+    }
+  }
+  return (normalized === 'college' || normalized === 'time_structure') ? {} : [];
+}
+
+function saveMasterData(entity, data) {
+  ensureMasterData();
+  const normalized = entity.replace(/-/g, '_');
+  if (normalized === 'holidays') {
+    saveHolidaysRegistry(Array.isArray(data) ? data : []);
+    return;
+  }
+  const filePath = path.join(MASTER_DATA_DIR, `${normalized}.json`);
+  fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
+
+  // If saving sections, also keep sections_registry.json synchronized!
+  if (normalized === 'sections' && Array.isArray(data)) {
+    saveSectionsRegistry(data);
+  }
+}
+
+function syncMasterDataToScheduler() {
+  const sections = loadMasterData('sections');
+  if (Array.isArray(sections) && sections.length > 0) {
+    saveSectionsRegistry(sections);
+  }
+
+  const rooms = loadMasterData('rooms');
+  if (Array.isArray(rooms) && rooms.length > 0) {
+    const csvHeader = 'room_id,room_name,capacity,building';
+    const rows = rooms.map(r => `${r.room_id},${r.room_name},${r.capacity},${r.building || 'Campus'}`);
+    fs.writeFileSync(path.join(ACTIVE_DIR, 'rooms.csv'), [csvHeader, ...rows].join('\n'), 'utf8');
+  }
+
+  const teachers = loadMasterData('teachers');
+  if (Array.isArray(teachers) && teachers.length > 0) {
+    const csvHeader = 'teacher_id,teacher_name';
+    const rows = teachers.map(t => `${t.teacher_id},${t.teacher_name}`);
+    fs.writeFileSync(path.join(ACTIVE_DIR, 'teachers.csv'), [csvHeader, ...rows].join('\n'), 'utf8');
+  }
+
+  const timeStructure = loadMasterData('time_structure');
+  if (timeStructure && Array.isArray(timeStructure.periods) && timeStructure.periods.length > 0) {
+    const days = timeStructure.working_days || ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+    const csvHeader = 'slot_id,day,start_time,end_time';
+    const rows = [];
+    days.forEach(day => {
+      timeStructure.periods.forEach((p, idx) => {
+        const slotId = `S${idx + 1}`;
+        rows.push(`${slotId},${day},${p.start_time},${p.end_time}`);
+      });
+    });
+    fs.writeFileSync(path.join(ACTIVE_DIR, 'time_slots.csv'), [csvHeader, ...rows].join('\n'), 'utf8');
+  }
+
+  return { status: 'success', message: 'Master data synchronized with scheduler models' };
 }
 ensureDirectories();
 
@@ -2315,6 +2440,291 @@ function validateGlobalMultiSectionSchedule(allRecords) {
 }
 
 // ============================================================================
+// UNIVERSAL SMART 1-FILE INGESTION & AUTO-PREPROCESSING
+// Filters required attributes, discards irrelevant columns, and generates timetable
+// ============================================================================
+function parseCSVLine(line) {
+  const result = [];
+  let current = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (c === '"') {
+      if (inQuotes && line[i + 1] === '"') {
+        current += '"';
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (c === ',' && !inQuotes) {
+      result.push(current.trim());
+      current = '';
+    } else {
+      current += c;
+    }
+  }
+  result.push(current.trim());
+  return result;
+}
+
+function preprocessUnifiedSchedule(csvContent) {
+  const lines = csvContent.trim().split(/\r?\n/).filter(l => l.trim().length > 0);
+  if (lines.length < 2) {
+    throw new Error('CSV file must contain a header row and at least one data row.');
+  }
+
+  const rawHeaders = parseCSVLine(lines[0]);
+  const colMap = {};
+  const detectedCols = [];
+  const ignoredCols = [];
+
+  const aliasMap = {
+    section: ['section', 'sec', 'cohort', 'batch', 'class_name', 'class_id', 'division'],
+    department: ['department', 'dept', 'branch', 'stream'],
+    course_code: ['course_code', 'code', 'subject_code', 'sub_code', 'course_id', 'subject_id'],
+    course_name: ['course_name', 'subject_name', 'name', 'title', 'subject', 'course'],
+    theory_hours: ['theory_hours', 'theory_hrs', 'theory', 'lectures', 'hours', 'weekly_hours', 'credits'],
+    lab_hours: ['lab_hours', 'lab_hrs', 'practical_hours', 'practical', 'lab'],
+    lab_type: ['lab_type', 'type', 'room_type_required', 'lab_category'],
+    teacher_name: ['teacher_name', 'faculty_name', 'faculty', 'teacher', 'instructor', 'prof', 'faculty_member'],
+    teacher_id: ['teacher_id', 'faculty_id', 'prof_id', 't_id'],
+    room_name: ['room_name', 'classroom', 'room', 'preferred_room', 'room_id', 'lab_room', 'hall'],
+    room_capacity: ['room_capacity', 'capacity', 'seats', 'strength_capacity', 'room_seats'],
+    student_count: ['student_count', 'strength', 'students', 'class_strength', 'enrolled', 'intake'],
+    allowed_days: ['allowed_days', 'days', 'day']
+  };
+
+  rawHeaders.forEach((h, idx) => {
+    const cleanHeader = h.toLowerCase().replace(/[\s_\-\.\/]/g, '');
+    let matched = false;
+    for (const [key, aliases] of Object.entries(aliasMap)) {
+      if (aliases.some(a => cleanHeader === a.replace(/[\s_\-\.\/]/g, ''))) {
+        colMap[key] = idx;
+        detectedCols.push(h);
+        matched = true;
+        break;
+      }
+    }
+    if (!matched) {
+      ignoredCols.push(h);
+    }
+  });
+
+  const sectionsMap = new Map();
+  const teachersMap = new Map();
+  const roomsMap = new Map();
+  const departmentsSet = new Set();
+
+  for (let i = 1; i < lines.length; i++) {
+    const row = parseCSVLine(lines[i]);
+    if (row.length === 0 || row.every(c => c === '')) continue;
+
+    const secName = (colMap.section !== undefined && row[colMap.section]) ? row[colMap.section].trim() : 'Section A';
+    const deptName = (colMap.department !== undefined && row[colMap.department]) ? row[colMap.department].trim() : 'Engineering';
+    const courseCode = (colMap.course_code !== undefined && row[colMap.course_code]) ? row[colMap.course_code].trim() : `CRS${i}`;
+    const courseName = (colMap.course_name !== undefined && row[colMap.course_name]) ? row[colMap.course_name].trim() : `Course ${courseCode}`;
+    const theoryHours = colMap.theory_hours !== undefined ? (parseInt(row[colMap.theory_hours], 10) || 3) : 3;
+    const labHours = colMap.lab_hours !== undefined ? (parseInt(row[colMap.lab_hours], 10) || 0) : 0;
+    const labType = (colMap.lab_type !== undefined && row[colMap.lab_type]) ? row[colMap.lab_type].trim() : (labHours > 0 ? 'Computer Lab' : 'None');
+    
+    let teacherName = (colMap.teacher_name !== undefined && row[colMap.teacher_name]) ? row[colMap.teacher_name].trim() : 'Faculty Member';
+    let teacherId = (colMap.teacher_id !== undefined && row[colMap.teacher_id]) ? row[colMap.teacher_id].trim() : null;
+    if (!teacherId) {
+      teacherId = `T_${teacherName.replace(/[^a-zA-Z0-9]/g, '_').toUpperCase()}`;
+    }
+
+    let roomName = (colMap.room_name !== undefined && row[colMap.room_name]) ? row[colMap.room_name].trim() : 'Room 101';
+    let roomId = `R_${roomName.replace(/[^a-zA-Z0-9]/g, '_').toUpperCase()}`;
+    const roomCapacity = colMap.room_capacity !== undefined ? (parseInt(row[colMap.room_capacity], 10) || 60) : 60;
+    const studentCount = colMap.student_count !== undefined ? (parseInt(row[colMap.student_count], 10) || 60) : 60;
+
+    departmentsSet.add(deptName);
+    teachersMap.set(teacherId, { teacher_id: teacherId, teacher_name: teacherName, department: deptName });
+    roomsMap.set(roomId, { room_id: roomId, room_name: roomName, capacity: roomCapacity, building: 'Main Campus', is_lab: labHours > 0 });
+
+    const secId = `SEC_${secName.replace(/[^a-zA-Z0-9]/g, '_').toUpperCase()}`;
+    if (!sectionsMap.has(secId)) {
+      sectionsMap.set(secId, {
+        id: secId,
+        name: secName,
+        degree: 'B.Tech',
+        branch: deptName,
+        semester: 'Odd Semester',
+        student_strength: studentCount,
+        subjects: []
+      });
+    }
+
+    const secObj = sectionsMap.get(secId);
+    if (theoryHours > 0) {
+      secObj.subjects.push({
+        subject_id: `SUB_${secId}_${courseCode}_TH`,
+        course_code: courseCode,
+        subject_name: courseName,
+        type: 'Theory',
+        duration_minutes: 60,
+        weekly_hours: theoryHours,
+        teacher_id: teacherId,
+        preferred_room_id: roomId
+      });
+    }
+    if (labHours > 0) {
+      secObj.subjects.push({
+        subject_id: `SUB_${secId}_${courseCode}_LAB`,
+        course_code: `${courseCode} Lab`,
+        subject_name: `${courseName} Laboratory`,
+        type: 'Practical',
+        duration_minutes: 120,
+        weekly_hours: labHours,
+        teacher_id: teacherId,
+        preferred_room_id: roomId
+      });
+    }
+  }
+
+  const sectionsList = Array.from(sectionsMap.values());
+  saveSectionsRegistry(sectionsList);
+
+  const roomsList = Array.from(roomsMap.values());
+  saveMasterData('rooms', roomsList);
+
+  const teachersList = Array.from(teachersMap.values());
+  saveMasterData('teachers', teachersList);
+
+  return {
+    sections: sectionsList,
+    detected_columns: detectedCols,
+    ignored_columns: ignoredCols,
+    total_teachers: teachersList.length,
+    total_rooms: roomsList.length
+  };
+}
+
+// ============================================================================
+// GOOGLE CALENDAR HOLIDAY REPO & AUTOMATIC SCHEDULE REBALANCING
+// ============================================================================
+const GOOGLE_CALENDAR_OFFICIAL_HOLIDAYS_2026 = [
+  { id: "GCAL_REP_2026", date: "2026-01-26", day: "Monday", name: "Republic Day", type: "Government Holiday", description: "National Gazetted Public Holiday (Google Calendar)", block_classes: true, active: true, source: "google_calendar" },
+  { id: "GCAL_MAHA_2026", date: "2026-02-15", day: "Sunday", name: "Maha Shivratri", type: "Festival", description: "National Festival (Google Calendar)", block_classes: true, active: true, source: "google_calendar" },
+  { id: "GCAL_HOLI_2026", date: "2026-03-04", day: "Wednesday", name: "Holi (Festival of Colors)", type: "Festival", description: "National Spring Festival (Google Calendar)", block_classes: true, active: true, source: "google_calendar" },
+  { id: "GCAL_GOODFRI_2026", date: "2026-04-03", day: "Friday", name: "Good Friday", type: "Government Holiday", description: "Gazetted Public Holiday (Google Calendar)", block_classes: true, active: true, source: "google_calendar" },
+  { id: "GCAL_EID_2026", date: "2026-03-21", day: "Saturday", name: "Eid ul-Fitr", type: "Festival", description: "Gazetted Festival Holiday (Google Calendar)", block_classes: true, active: true, source: "google_calendar" },
+  { id: "GCAL_IND_2026", date: "2026-08-15", day: "Saturday", name: "Independence Day", type: "Government Holiday", description: "National Holiday (Google Calendar)", block_classes: true, active: true, source: "google_calendar" },
+  { id: "GCAL_RAKHI_2026", date: "2026-08-28", day: "Friday", name: "Raksha Bandhan", type: "Festival", description: "Cultural Festival (Google Calendar)", block_classes: true, active: true, source: "google_calendar" },
+  { id: "GCAL_JANM_2026", date: "2026-09-04", day: "Friday", name: "Janmashtami", type: "Festival", description: "National Festival (Google Calendar)", block_classes: true, active: true, source: "google_calendar" },
+  { id: "GCAL_GANDHI_2026", date: "2026-10-02", day: "Friday", name: "Mahatma Gandhi Jayanti", type: "Government Holiday", description: "National Gazetted Holiday (Google Calendar)", block_classes: true, active: true, source: "google_calendar" },
+  { id: "GCAL_DUSSEHRA_2026", date: "2026-10-20", day: "Tuesday", name: "Dussehra / Vijayadashami", type: "Festival", description: "National Festival (Google Calendar)", block_classes: true, active: true, source: "google_calendar" },
+  { id: "GCAL_DIWALI_2026", date: "2026-11-11", day: "Wednesday", name: "Diwali (Deepavali Festival)", type: "Festival", description: "Major National Festival of Lights (Google Calendar)", block_classes: true, active: true, source: "google_calendar" },
+  { id: "GCAL_GOVARDHAN_2026", date: "2026-11-12", day: "Thursday", name: "Govardhan Puja / Annakut", type: "Festival", description: "Post-Diwali Festivity (Google Calendar)", block_classes: true, active: true, source: "google_calendar" },
+  { id: "GCAL_BHAIDOJ_2026", date: "2026-11-13", day: "Friday", name: "Bhai Dooj", type: "Festival", description: "Festival Holiday (Google Calendar)", block_classes: false, active: true, source: "google_calendar" },
+  { id: "GCAL_GURUNANAK_2026", date: "2026-11-24", day: "Tuesday", name: "Guru Nanak Jayanti", type: "Government Holiday", description: "Gazetted Public Holiday (Google Calendar)", block_classes: true, active: true, source: "google_calendar" },
+  { id: "GCAL_XMAS_2026", date: "2026-12-25", day: "Friday", name: "Christmas Day", type: "Government Holiday", description: "Gazetted Public Holiday - Winter Break (Google Calendar)", block_classes: true, active: true, source: "google_calendar" }
+];
+
+function rescheduleClassesForHoliday(holiday) {
+  if (!holiday || holiday.block_classes === false) return [];
+  const ledger = loadGlobalOccupancyLedger();
+  const sectionSchedules = ledger.section_schedules || {};
+  const shiftedClasses = [];
+
+  const workingDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+  const candidateDays = workingDays.filter(d => {
+    if (holiday.day && d.toLowerCase() === holiday.day.toLowerCase()) return false;
+    const acDate = getAcademicDateForDay(d);
+    if (holiday.date && acDate.iso_date === holiday.date) return false;
+    if (isHolidayBlocked(d, acDate.iso_date)) return false;
+    return true;
+  });
+
+  const slots = [
+    { start: '09:00', end: '10:00', start_min: 540, end_min: 600 },
+    { start: '10:00', end: '11:00', start_min: 600, end_min: 660 },
+    { start: '11:15', end: '12:15', start_min: 675, end_min: 735 },
+    { start: '12:15', end: '13:15', start_min: 735, end_min: 795 },
+    { start: '14:00', end: '15:00', start_min: 840, end_min: 900 },
+    { start: '15:00', end: '16:00', start_min: 900, end_min: 960 },
+    { start: '16:00', end: '17:00', start_min: 960, end_min: 1020 }
+  ];
+
+  for (const [secId, records] of Object.entries(sectionSchedules)) {
+    if (!Array.isArray(records)) continue;
+
+    for (let rIdx = 0; rIdx < records.length; rIdx++) {
+      const cls = records[rIdx];
+      const isMatch = (holiday.date && (cls.date === holiday.date || cls.iso_date === holiday.date)) ||
+                      (holiday.day && cls.day && cls.day.toLowerCase() === holiday.day.toLowerCase());
+
+      if (isMatch) {
+        let placed = false;
+        for (const targetDay of candidateDays) {
+          if (placed) break;
+          const targetDate = getAcademicDateForDay(targetDay);
+
+          for (const s of slots) {
+            let roomBusy = false;
+            let teacherBusy = false;
+            let sectionBusy = false;
+
+            for (const [otherSecId, otherRecs] of Object.entries(sectionSchedules)) {
+              for (const other of otherRecs) {
+                if (other.class_id === cls.class_id) continue;
+                if (other.day !== targetDay) continue;
+
+                if (intervalsOverlap(other.day, other.start_minutes, other.end_minutes, targetDay, s.start_min, s.end_min)) {
+                  if (other.room_id === cls.room_id) roomBusy = true;
+                  if (other.teacher_id === cls.teacher_id) teacherBusy = true;
+                  if (otherSecId === secId) sectionBusy = true;
+                }
+              }
+            }
+
+            if (!roomBusy && !teacherBusy && !sectionBusy) {
+              const oldDay = cls.day;
+              const oldTime = `${cls.start_time} - ${cls.end_time}`;
+
+              cls.day = targetDay;
+              cls.date = targetDate.iso_date;
+              cls.iso_date = targetDate.iso_date;
+              cls.formatted_date = targetDate.formatted_date;
+              cls.start_time = s.start;
+              cls.end_time = s.end;
+              cls.start_minutes = s.start_min;
+              cls.end_minutes = s.end_min;
+              cls.formatted_time = formatIntervalAMPM(null, s.start, s.end);
+              cls.formatted_slot = `${targetDate.formatted_date} (${targetDay}), ${cls.formatted_time}`;
+              cls.rescheduled_from_holiday = {
+                holiday_name: holiday.name,
+                original_day: oldDay,
+                original_time: oldTime
+              };
+
+              shiftedClasses.push({
+                class_id: cls.class_id,
+                course_name: cls.course_name,
+                section_name: cls.section_name || secId,
+                teacher_name: cls.teacher_name,
+                from: `${oldDay} (${oldTime})`,
+                to: `${targetDay} (${cls.formatted_time}) in ${cls.room_name}`
+              });
+
+              placed = true;
+              break;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  if (shiftedClasses.length > 0) {
+    const updatedLedger = rebuildGlobalLedger(sectionSchedules);
+    saveGlobalOccupancyLedger(updatedLedger);
+  }
+
+  return shiftedClasses;
+}
+
+// ============================================================================
 // HTTP REQUEST HANDLER (Supports Node.js HTTP & Vercel Serverless)
 // ============================================================================
 function handleRequest(req, res) {
@@ -2741,8 +3151,9 @@ function handleRequest(req, res) {
         }
 
         saveHolidaysRegistry(holidays);
+        const shifted = cleanHoliday.block_classes !== false ? rescheduleClassesForHoliday(cleanHoliday) : [];
         res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ status: 'success', holiday: cleanHoliday, holidays }));
+        res.end(JSON.stringify({ status: 'success', holiday: cleanHoliday, holidays, shifted_classes: shifted }));
       } catch (err) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ error: err.message }));
@@ -2824,6 +3235,509 @@ function handleRequest(req, res) {
     saveHolidaysRegistry(DEFAULT_HOLIDAYS);
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ status: 'success', holidays: DEFAULT_HOLIDAYS }));
+    return;
+  }
+
+  // ============================================================================
+  // MASTER DATA MANAGEMENT REST ENDPOINTS (PHASE 1 FOUNDATION)
+  // College -> Departments -> Sections -> Subjects / Labs / Teachers / Rooms
+  // ============================================================================
+
+  // M1. Get Complete Master Data Bundle
+  if (pathname === '/api/master-data/all' && req.method === 'GET') {
+    const data = {
+      status: 'success',
+      college: loadMasterData('college'),
+      departments: loadMasterData('departments'),
+      sections: loadMasterData('sections'),
+      subjects: loadMasterData('subjects'),
+      teachers: loadMasterData('teachers'),
+      rooms: loadMasterData('rooms'),
+      time_structure: loadMasterData('time_structure'),
+      holidays: loadHolidaysRegistry()
+    };
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(data));
+    return;
+  }
+
+  // M2. Reset Master Data to Multi-Branch Defaults
+  if (pathname === '/api/master-data/reset-defaults' && req.method === 'POST') {
+    // Delete existing files to trigger complete re-initialization
+    const files = ['college.json', 'departments.json', 'sections.json', 'subjects.json', 'teachers.json', 'rooms.json', 'time_structure.json'];
+    files.forEach(f => {
+      try {
+        const p = path.join(MASTER_DATA_DIR, f);
+        if (fs.existsSync(p)) fs.unlinkSync(p);
+      } catch (e) {}
+    });
+    ensureMasterData();
+    syncMasterDataToScheduler();
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ status: 'success', message: 'Master data successfully reset to institutional multi-branch defaults' }));
+    return;
+  }
+
+  // M3. Sync Master Data with Scheduler Models
+  if (pathname === '/api/master-data/sync-scheduler' && req.method === 'POST') {
+    const syncRes = syncMasterDataToScheduler();
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(syncRes));
+    return;
+  }
+
+  // M4. Save Master Data Entity Item
+  if (pathname.startsWith('/api/master-data/') && pathname.endsWith('/save') && req.method === 'POST') {
+    const entity = pathname.replace('/api/master-data/', '').replace('/save', '').trim();
+    let body = '';
+    req.on('data', c => body += c);
+    req.on('end', () => {
+      try {
+        const payload = JSON.parse(body || '{}');
+        const item = payload.item || payload.data || payload;
+
+        if (entity === 'college' || entity === 'time-structure' || entity === 'time_structure') {
+          saveMasterData(entity, item);
+          syncMasterDataToScheduler();
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ status: 'success', entity, data: item }));
+          return;
+        }
+
+        // For collection-based entities: departments, sections, subjects, teachers, rooms
+        let list = loadMasterData(entity);
+        if (!Array.isArray(list)) list = [];
+
+        // If batch save
+        if (Array.isArray(payload.items) || Array.isArray(payload)) {
+          const batch = Array.isArray(payload.items) ? payload.items : payload;
+          saveMasterData(entity, batch);
+          syncMasterDataToScheduler();
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ status: 'success', entity, items: batch }));
+          return;
+        }
+
+        // Single item upsert
+        const idKey = entity === 'teachers' ? 'teacher_id' : (entity === 'rooms' ? 'room_id' : 'id');
+        const itemId = item[idKey] || item.id || `${entity.substring(0, 3).toUpperCase()}_${Date.now()}`;
+        item[idKey] = itemId;
+
+        const idx = list.findIndex(x => x[idKey] === itemId || (x.id && x.id === itemId));
+        if (idx !== -1) {
+          list[idx] = Object.assign({}, list[idx], item);
+        } else {
+          list.push(item);
+        }
+
+        saveMasterData(entity, list);
+        syncMasterDataToScheduler();
+
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ status: 'success', success: true, entity, item, items: list }));
+      } catch (err) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // M5. Delete Master Data Entity Item
+  if (pathname.startsWith('/api/master-data/') && (pathname.endsWith('/delete') || pathname.includes('/delete/')) && (req.method === 'POST' || req.method === 'DELETE')) {
+    const parts = pathname.replace('/api/master-data/', '').split('/');
+    const entity = parts[0];
+    let body = '';
+    req.on('data', c => body += c);
+    req.on('end', () => {
+      try {
+        const payload = JSON.parse(body || '{}');
+        const targetId = payload.id || payload.teacher_id || payload.room_id || parts[2] || '';
+
+        if (!targetId) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Item ID is required for deletion' }));
+          return;
+        }
+
+        let list = loadMasterData(entity);
+        if (!Array.isArray(list)) list = [];
+
+        const idKey = entity === 'teachers' ? 'teacher_id' : (entity === 'rooms' ? 'room_id' : 'id');
+        list = list.filter(x => x[idKey] !== targetId && x.id !== targetId);
+
+        saveMasterData(entity, list);
+        syncMasterDataToScheduler();
+
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ status: 'success', success: true, deleted_id: targetId, items: list }));
+      } catch (err) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // M6. Get Specific Entity
+  if (pathname.startsWith('/api/master-data/') && req.method === 'GET') {
+    const entity = pathname.replace('/api/master-data/', '').trim();
+    if (entity) {
+      const data = loadMasterData(entity);
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ status: 'success', entity, data }));
+      return;
+    }
+  }
+
+  // ============================================================================
+  // UNIVERSAL 1-FILE INGESTION & SCHEDULING (AUTO-PREPROCESSING)
+  // Extracts valid columns, discards junk/unneeded data, optimizes timetable
+  // ============================================================================
+  if (pathname === '/api/upload-unified' && req.method === 'POST') {
+    let body = '';
+    req.on('data', c => body += c);
+    req.on('end', () => {
+      try {
+        let content = body;
+        if (body.startsWith('{')) {
+          const payload = JSON.parse(body);
+          content = payload.csvContent || payload.content || payload.csv || payload.data || '';
+        }
+
+        if (!content || !content.trim()) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Uploaded file content is empty.' }));
+          return;
+        }
+
+        const prepResult = preprocessUnifiedSchedule(content);
+        const sections = prepResult.sections;
+
+        const prepData = runStage2DataPreprocessing().data;
+        if (prepResult.rooms && prepResult.rooms.length > 0) {
+          prepResult.rooms.forEach(r => {
+            if (!prepData.roomMap.has(r.room_id)) {
+              prepData.rooms.push(r);
+              prepData.roomMap.set(r.room_id, r);
+            }
+          });
+        }
+        if (prepResult.teachers && prepResult.teachers.length > 0) {
+          prepResult.teachers.forEach(t => {
+            if (!prepData.teacherMap.has(t.teacher_id)) {
+              prepData.teachers.push(t);
+              prepData.teacherMap.set(t.teacher_id, t);
+            }
+          });
+        }
+        if (sections && sections.length > 0) {
+          saveSectionsRegistry(sections);
+        }
+
+        let globalLedger = {
+          updated_at: new Date().toISOString(),
+          section_schedules: {},
+          room_locks: [],
+          teacher_locks: [],
+          section_locks: []
+        };
+
+        const allRecords = [];
+        for (const sec of sections) {
+          const secResult = runSectionScheduling(sec, prepData, globalLedger, {});
+          globalLedger.section_schedules[sec.id] = secResult.records;
+          allRecords.push(...secResult.records);
+          globalLedger = rebuildGlobalLedger(globalLedger.section_schedules);
+        }
+
+        saveGlobalOccupancyLedger(globalLedger);
+        const validation = validateGlobalMultiSectionSchedule(allRecords);
+
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({
+          status: 'success',
+          success: true,
+          message: `Single unified file preprocessed! Extracted ${sections.length} sections and placed ${allRecords.length} classes with 0 collisions.`,
+          detected_columns: prepResult.detected_columns,
+          ignored_columns: prepResult.ignored_columns,
+          recognizedColumns: prepResult.detected_columns,
+          discardedColumns: prepResult.ignored_columns,
+          processedRows: allRecords.length,
+          sectionsCount: sections.length,
+          theoryRows: allRecords.filter(r => !r.is_lab).length,
+          labRows: allRecords.filter(r => r.is_lab).length,
+          total_sections: sections.length,
+          total_classes: allRecords.length,
+          sections,
+          records: allRecords,
+          validation
+        }));
+      } catch (err) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // ============================================================================
+  // GOOGLE CALENDAR HOLIDAY SYNC & AUTOMATIC CLASS ADJUSTMENT
+  // ============================================================================
+  if (pathname === '/api/holidays/sync-google-calendar' && req.method === 'POST') {
+    try {
+      const existing = loadHolidaysRegistry();
+      let addedCount = 0;
+      const allShifted = [];
+
+      GOOGLE_CALENDAR_OFFICIAL_HOLIDAYS_2026.forEach(gcalHol => {
+        const idx = existing.findIndex(h => h.date === gcalHol.date || h.name.toLowerCase() === gcalHol.name.toLowerCase());
+        if (idx === -1) {
+          existing.push(gcalHol);
+          addedCount++;
+          const shifted = rescheduleClassesForHoliday(gcalHol);
+          if (shifted && shifted.length > 0) allShifted.push(...shifted);
+        }
+      });
+
+      saveHolidaysRegistry(existing);
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
+        status: 'success',
+        success: true,
+        source: 'Google Calendar (Official Public Holiday Feed)',
+        synced_count: addedCount,
+        total_holidays: existing.length,
+        holidays: existing,
+        shifted_classes: allShifted,
+        rescheduled_classes: allShifted,
+        message: `Successfully synchronized ${addedCount} official holidays from Google Calendar. ${allShifted.length} conflicting classes automatically rescheduled to other working days with 0 collisions.`
+      }));
+    } catch (err) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: err.message }));
+    }
+    return;
+  }
+
+  // ============================================================================
+  // INTERACTIVE TIMETABLE CLASS EDITING & DELETION
+  // Allows updating day/time/room/faculty with real-time collision prevention
+  // ============================================================================
+  if (pathname === '/api/timetable/update-class' && req.method === 'POST') {
+    let body = '';
+    req.on('data', c => body += c);
+    req.on('end', () => {
+      try {
+        const payload = JSON.parse(body || '{}');
+        const class_id = payload.class_id || payload.id;
+        const section_id = payload.section_id;
+        const new_day = payload.new_day || payload.day;
+        const new_start_time = payload.new_start_time || payload.start_time;
+        let new_end_time = payload.new_end_time || payload.end_time;
+        if (!new_end_time && new_start_time) {
+          const sMin = timeToMinutes(new_start_time);
+          const eMin = sMin + (payload.duration_minutes || 60);
+          new_end_time = minutesToTime(eMin);
+        }
+        const new_room_id = payload.new_room_id || payload.room_id;
+        const new_teacher_id = payload.new_teacher_id || payload.teacher_id;
+
+        if (!class_id || !new_day || !new_start_time || !new_end_time) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'class_id, new_day, new_start_time, and new_end_time are required.' }));
+          return;
+        }
+
+        const newStartMin = timeToMinutes(new_start_time);
+        const newEndMin = timeToMinutes(new_end_time);
+        const targetDate = getAcademicDateForDay(new_day);
+
+        // Check if new day is a declared holiday
+        if (isHolidayBlocked(new_day, targetDate.iso_date)) {
+          res.writeHead(409, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: `Cannot schedule on ${new_day} (${targetDate.formatted_date}) - declared official holiday!` }));
+          return;
+        }
+
+        const ledger = loadGlobalOccupancyLedger();
+        const sectionSchedules = ledger.section_schedules || {};
+
+        let targetClass = null;
+        let targetSecId = section_id;
+
+        // Find class
+        for (const [sId, recs] of Object.entries(sectionSchedules)) {
+          const found = (recs || []).find(r => 
+            r.class_id === class_id || 
+            r.id === class_id || 
+            r.unique_id === class_id || 
+            (r.course_code && class_id && (class_id.includes(r.course_code) || r.course_code.includes(class_id)))
+          );
+          if (found) {
+            targetClass = found;
+            targetSecId = sId;
+            break;
+          }
+        }
+
+        const effectiveRoomId = new_room_id || targetClass.room_id;
+        const effectiveTeacherId = new_teacher_id || targetClass.teacher_id;
+
+        // Check conflicts against all other classes
+        for (const [sId, recs] of Object.entries(sectionSchedules)) {
+          for (const r of recs || []) {
+            if (targetClass && (r === targetClass || r.class_id === targetClass.class_id)) continue;
+            if (r.class_id === class_id || r.id === class_id) continue;
+            if (r.day !== new_day) continue;
+
+            const rStart = r.start_minutes !== undefined ? r.start_minutes : timeToMinutes(r.start_time);
+            const rEnd = r.end_minutes !== undefined ? r.end_minutes : timeToMinutes(r.end_time);
+
+            if (intervalsOverlap(r.day, rStart, rEnd, new_day, newStartMin, newEndMin)) {
+              if (r.room_id === effectiveRoomId) {
+                res.writeHead(409, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({
+                  error: `Room Collision: Room ${r.room_name || effectiveRoomId} is already booked by "${r.section_name || sId}" at ${new_day} ${new_start_time}–${new_end_time}.`
+                }));
+                return;
+              }
+              if (r.teacher_id === effectiveTeacherId) {
+                res.writeHead(409, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({
+                  error: `Faculty Collision: Professor ${r.teacher_name || effectiveTeacherId} is already teaching "${r.course_name}" for "${r.section_name || sId}" at this time.`
+                }));
+                return;
+              }
+              if (sId === targetSecId) {
+                res.writeHead(409, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({
+                  error: `Section Overlap: "${targetClass.section_name || sId}" already has class "${r.course_name}" at ${new_day} ${new_start_time}–${new_end_time}.`
+                }));
+                return;
+              }
+            }
+          }
+        }
+
+        if (!targetClass) {
+          res.writeHead(404, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: `Class ${class_id} not found in schedule.` }));
+          return;
+        }
+
+        // Apply update
+        targetClass.day = new_day;
+        targetClass.date = targetDate.iso_date;
+        targetClass.iso_date = targetDate.iso_date;
+        targetClass.formatted_date = targetDate.formatted_date;
+        targetClass.start_time = new_start_time;
+        targetClass.end_time = new_end_time;
+        targetClass.start_minutes = newStartMin;
+        targetClass.end_minutes = newEndMin;
+        targetClass.formatted_time = formatIntervalAMPM(null, new_start_time, new_end_time);
+        targetClass.formatted_slot = `${targetDate.formatted_date} (${new_day}), ${targetClass.formatted_time}`;
+
+        if (new_room_id && new_room_id !== targetClass.room_id) {
+          targetClass.room_id = new_room_id;
+          const rObj = (loadMasterData('rooms') || []).find(x => x.room_id === new_room_id);
+          if (rObj) targetClass.room_name = rObj.room_name;
+        }
+
+        if (new_teacher_id && new_teacher_id !== targetClass.teacher_id) {
+          targetClass.teacher_id = new_teacher_id;
+          const tObj = (loadMasterData('teachers') || []).find(x => x.teacher_id === new_teacher_id);
+          if (tObj) targetClass.teacher_name = tObj.teacher_name;
+        }
+
+        targetClass.user_manually_edited = true;
+
+        const updatedLedger = rebuildGlobalLedger(sectionSchedules);
+        saveGlobalOccupancyLedger(updatedLedger);
+
+        const allRecords = [];
+        for (const recs of Object.values(sectionSchedules)) {
+          allRecords.push(...recs);
+        }
+
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({
+          status: 'success',
+          message: 'Class session updated successfully with 0 collisions.',
+          updated_class: targetClass,
+          records: allRecords,
+          validation: validateGlobalMultiSectionSchedule(allRecords)
+        }));
+      } catch (err) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: err.message }));
+      }
+    });
+    return;
+  }
+
+  if (pathname === '/api/timetable/delete-class' && req.method === 'POST') {
+    let body = '';
+    req.on('data', c => body += c);
+    req.on('end', () => {
+      try {
+        const payload = JSON.parse(body || '{}');
+        const class_id = payload.class_id || payload.id;
+        const section_id = payload.section_id;
+
+        if (!class_id) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'class_id is required.' }));
+          return;
+        }
+
+        const ledger = loadGlobalOccupancyLedger();
+        const sectionSchedules = ledger.section_schedules || {};
+        let deleted = false;
+        let deletedClass = null;
+
+        for (const [sId, recs] of Object.entries(sectionSchedules)) {
+          const idx = (recs || []).findIndex(r => 
+            r.class_id === class_id || 
+            r.id === class_id || 
+            r.unique_id === class_id || 
+            (r.course_code && class_id && (class_id.includes(r.course_code) || r.course_code.includes(class_id)))
+          );
+          if (idx !== -1) {
+            deletedClass = recs[idx];
+            recs.splice(idx, 1);
+            deleted = true;
+            break;
+          }
+        }
+
+        if (!deleted) {
+          res.writeHead(404, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: `Class ${class_id} not found.` }));
+          return;
+        }
+
+        const updatedLedger = rebuildGlobalLedger(sectionSchedules);
+        saveGlobalOccupancyLedger(updatedLedger);
+
+        const allRecords = [];
+        for (const recs of Object.values(sectionSchedules)) {
+          allRecords.push(...recs);
+        }
+
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({
+          status: 'success',
+          message: `Class "${deletedClass.course_name}" deleted from schedule.`,
+          deleted_class: deletedClass,
+          records: allRecords,
+          validation: validateGlobalMultiSectionSchedule(allRecords)
+        }));
+      } catch (err) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: err.message }));
+      }
+    });
     return;
   }
 

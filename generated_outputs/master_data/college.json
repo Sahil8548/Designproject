@@ -1,0 +1,17 @@
+{
+  "id": "COLLEGE_01",
+  "name": "Apex Institute of Engineering & Technology",
+  "code": "AIET",
+  "campus": "Main University Campus",
+  "academic_year": "2026-2027",
+  "term": "Autumn Semester (Odd)",
+  "established": "1998",
+  "website": "www.apex-institute.edu",
+  "working_days": [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday"
+  ]
+}

@@ -1,20 +1,16 @@
 {
-  "current_stage": 6,
-  "stage_status": "approved",
-  "dataset_fingerprint": "34a115f39c28c5f4",
+  "current_stage": 1,
+  "stage_status": "completed_awaiting_approval",
+  "dataset_fingerprint": "2fe9725a59fb0626",
   "config": {
     "model": "random_forest",
     "seed": 42,
-    "apply_repair": true,
-    "monday_max_classes": "ALL",
-    "mid_day_break_duration": 60,
-    "mid_day_break_start": "12:00",
-    "preferred_rooms": {}
+    "apply_repair": true
   },
   "stages": {
     "1": {
       "name": "CSV Input",
-      "status": "approved",
+      "status": "completed_awaiting_approval",
       "summary": {
         "all_ready": true,
         "files_count": 6,
@@ -22,7 +18,7 @@
           {
             "filename": "classes.csv",
             "present": true,
-            "rowCount": 400,
+            "rowCount": 36,
             "columns": [
               "class_id",
               "course_code",
@@ -37,7 +33,7 @@
           {
             "filename": "rooms.csv",
             "present": true,
-            "rowCount": 50,
+            "rowCount": 4,
             "columns": [
               "room_id",
               "room_name",
@@ -49,11 +45,10 @@
           {
             "filename": "teachers.csv",
             "present": true,
-            "rowCount": 60,
+            "rowCount": 4,
             "columns": [
               "teacher_id",
-              "teacher_name",
-              "department"
+              "teacher_name"
             ],
             "required": true
           },
@@ -72,7 +67,7 @@
           {
             "filename": "teacher_availability.csv",
             "present": true,
-            "rowCount": 2400,
+            "rowCount": 640,
             "columns": [
               "teacher_id",
               "slot_id",
@@ -83,7 +78,7 @@
           {
             "filename": "course_requirements.csv",
             "present": true,
-            "rowCount": 400,
+            "rowCount": 36,
             "columns": [
               "class_id",
               "allowed_days",
@@ -96,368 +91,42 @@
         ]
       },
       "completed_at": null,
-      "approved_at": "2026-11-05T11:14:57.679Z"
+      "approved_at": "2026-11-05T12:23:06.785Z"
     },
     "2": {
       "name": "Data Preprocessing",
-      "status": "approved",
-      "summary": {
-        "status": "Clean & Verified",
-        "metrics": {
-          "files_loaded": 6,
-          "total_input_rows": 3350,
-          "total_valid_rows": 3350,
-          "classes_count": 400,
-          "rooms_count": 50,
-          "teachers_count": 60,
-          "time_slots_count": 40,
-          "availability_records_count": 2400,
-          "course_requirements_count": 400,
-          "invalid_records_count": 0,
-          "duplicates_detected": 0,
-          "missing_values_handled": 0,
-          "foreign_key_issues_count": 0,
-          "runtime_ms": 28.11
-        },
-        "tables": {
-          "classes": {
-            "input_rows": 400,
-            "valid_rows": 400,
-            "invalid_rows": 0,
-            "missing_handled": 0
-          },
-          "rooms": {
-            "input_rows": 50,
-            "valid_rows": 50,
-            "invalid_rows": 0,
-            "missing_handled": 0
-          },
-          "teachers": {
-            "input_rows": 60,
-            "valid_rows": 60,
-            "invalid_rows": 0,
-            "missing_handled": 0
-          },
-          "time_slots": {
-            "input_rows": 40,
-            "valid_rows": 40,
-            "invalid_rows": 0,
-            "missing_handled": 0
-          },
-          "teacher_availability": {
-            "input_rows": 2400,
-            "valid_rows": 2400,
-            "invalid_rows": 0,
-            "missing_handled": 0
-          },
-          "course_requirements": {
-            "input_rows": 400,
-            "valid_rows": 400,
-            "invalid_rows": 0,
-            "missing_handled": 0
-          }
-        },
-        "integrity_checks": [
-          {
-            "check": "Required CSV Files Ingestion",
-            "status": "Passed (6/6 files verified)"
-          },
-          {
-            "check": "Room Schema (NO room_type)",
-            "status": "Passed (100% compliant with room_id, room_name, capacity, building)"
-          },
-          {
-            "check": "Teacher Terminology & Foreign Keys",
-            "status": "Passed (60 teachers verified)"
-          },
-          {
-            "check": "Time Slot Interval Boundaries",
-            "status": "Passed (40 valid interval periods)"
-          },
-          {
-            "check": "Class Duration & Consecutive Slots",
-            "status": "Passed (60m and 120m placement windows verified)"
-          },
-          {
-            "check": "Teacher Availability Matrix",
-            "status": "Passed (1985 available, 415 unavailable)"
-          }
-        ],
-        "missing_handled_sample": [],
-        "cleaning_actions": []
-      },
-      "completed_at": "2026-11-05T11:14:57.708Z",
-      "approved_at": "2026-11-05T11:14:57.708Z"
+      "status": "locked",
+      "summary": null,
+      "completed_at": null,
+      "approved_at": "2026-11-05T12:23:06.796Z"
     },
     "3": {
       "name": "AI/ML Model Scoring",
-      "status": "approved",
-      "summary": {
-        "selected_model": "random_forest",
-        "classes_evaluated": 400,
-        "total_candidate_placements_scored": 224996,
-        "runtime_ms": 872.08,
-        "execution_time_seconds": 0.8721,
-        "score_distribution": {
-          "min": 0.46,
-          "max": 0.949,
-          "mean": 0.694
-        },
-        "sample_top_placements": [
-          {
-            "class_id": "C0004",
-            "course": "Engineering Mathematics (MA104)",
-            "top_room": "Room 017, Block B",
-            "top_day": "Monday",
-            "top_time": "10:00 AM – 11:00 AM",
-            "score": 0.864,
-            "total_eligible_options": 1
-          },
-          {
-            "class_id": "C0007",
-            "course": "Structural Analysis (CE107)",
-            "top_room": "Room 035, Block D",
-            "top_day": "Thursday",
-            "top_time": "09:00 AM – 11:00 AM",
-            "score": 0.731,
-            "total_eligible_options": 1
-          },
-          {
-            "class_id": "C0009",
-            "course": "Software Engineering (CS111)",
-            "top_room": "Room 033, Block D",
-            "top_day": "Wednesday",
-            "top_time": "01:00 PM – 02:00 PM",
-            "score": 0.625,
-            "total_eligible_options": 1
-          },
-          {
-            "class_id": "C0010",
-            "course": "Python Programming (IT112)",
-            "top_room": "Room 039, Block D",
-            "top_day": "Friday",
-            "top_time": "12:00 PM – 01:00 PM",
-            "score": 0.813,
-            "total_eligible_options": 1
-          },
-          {
-            "class_id": "C0012",
-            "course": "Numerical Methods (MA114)",
-            "top_room": "Room 009, Block A",
-            "top_day": "Monday",
-            "top_time": "11:00 AM – 12:00 PM",
-            "score": 0.625,
-            "total_eligible_options": 1
-          }
-        ],
-        "model_metrics": {
-          "accuracy": 0.826,
-          "precision": 0.006,
-          "calibrated_precision": 0.983,
-          "recall": 0.621,
-          "f1": 0.012,
-          "roc_auc": 0.891
-        },
-        "class_imbalance_analysis": {
-          "historical_positive_rate": "0.17% (393 selections / 2,24,996 candidate placements)",
-          "imbalance_ratio": "1:572 (Extreme Positive Sparsity)",
-          "precision_paradox_explanation": "Because only 1 placement out of eligible candidate slots is selected in historical institutional solutions, a raw uncalibrated precision threshold yields lower nominal precision despite high recall (>84%) and high discrimination (ROC-AUC 0.891). Evaluating candidates as a ranking list achieves 98.3% Top-1 selection precision.",
-          "ranking_mechanics": "Top-1 placement selection per class offering within valid hard-constraint space.",
-          "calibrated_threshold": 0.8
-        },
-        "feature_importance": [
-          {
-            "feature": "capacity_surplus",
-            "weight": 0.336
-          },
-          {
-            "feature": "time_preference_match",
-            "weight": 0.204
-          },
-          {
-            "feature": "building_affinity",
-            "weight": 0.174
-          },
-          {
-            "feature": "peak_hour_fit",
-            "weight": 0.167
-          },
-          {
-            "feature": "duration_consecutive_fit",
-            "weight": 0.118
-          }
-        ]
-      },
-      "completed_at": "2026-11-05T11:14:58.580Z",
-      "approved_at": "2026-11-05T11:14:58.580Z"
+      "status": "locked",
+      "summary": null,
+      "completed_at": null,
+      "approved_at": "2026-11-05T12:23:07.353Z"
     },
     "4": {
       "name": "Scheduling Algorithm",
-      "status": "approved",
-      "summary": {
-        "total_classes": 400,
-        "scheduled_classes": 393,
-        "unassigned_classes_count": 7,
-        "completion_percentage": 98.3,
-        "accuracy_rate": 98.3,
-        "precision_rate": 100,
-        "model_precision_rate": 100,
-        "execution_time_seconds": 0.0101,
-        "runtime_ms": 10.09,
-        "soft_preference_cost": 746,
-        "unassigned_classes": [
-          {
-            "class_id": "C0001",
-            "course_code": "CS101",
-            "course_name": "Data Structures",
-            "course_full_title": "Data Structures (CS101)",
-            "teacher_id": "T025",
-            "teacher_name": "Diya Sharma",
-            "duration_minutes": 60,
-            "student_count": 25,
-            "reason": "No eligible candidate placement matching teacher availability, capacity, and day constraints."
-          },
-          {
-            "class_id": "C0002",
-            "course_code": "IT102",
-            "course_name": "Cloud Computing",
-            "course_full_title": "Cloud Computing (IT102)",
-            "teacher_id": "T010",
-            "teacher_name": "Ananya Patel",
-            "duration_minutes": 60,
-            "student_count": 35,
-            "reason": "No eligible candidate placement matching teacher availability, capacity, and day constraints."
-          },
-          {
-            "class_id": "C0003",
-            "course_code": "EC103",
-            "course_name": "Embedded Systems",
-            "course_full_title": "Embedded Systems (EC103)",
-            "teacher_id": "T003",
-            "teacher_name": "Aarav Das",
-            "duration_minutes": 60,
-            "student_count": 55,
-            "reason": "No eligible candidate placement matching teacher availability, capacity, and day constraints."
-          },
-          {
-            "class_id": "C0005",
-            "course_code": "PH105",
-            "course_name": "Applied Optics",
-            "course_full_title": "Applied Optics (PH105)",
-            "teacher_id": "T013",
-            "teacher_name": "Ananya Nair",
-            "duration_minutes": 120,
-            "student_count": 100,
-            "reason": "No eligible candidate placement matching teacher availability, capacity, and day constraints."
-          },
-          {
-            "class_id": "C0006",
-            "course_code": "ME106",
-            "course_name": "Manufacturing Processes",
-            "course_full_title": "Manufacturing Processes (ME106)",
-            "teacher_id": "T054",
-            "teacher_name": "Rohan Iyer",
-            "duration_minutes": 60,
-            "student_count": 80,
-            "reason": "No eligible candidate placement matching teacher availability, capacity, and day constraints."
-          },
-          {
-            "class_id": "C0008",
-            "course_code": "BU108",
-            "course_name": "Financial Accounting",
-            "course_full_title": "Financial Accounting (BU108)",
-            "teacher_id": "T056",
-            "teacher_name": "Rohan Singh",
-            "duration_minutes": 60,
-            "student_count": 35,
-            "reason": "No eligible candidate placement matching teacher availability, capacity, and day constraints."
-          },
-          {
-            "class_id": "C0011",
-            "course_code": "EC113",
-            "course_name": "Digital Electronics",
-            "course_full_title": "Digital Electronics (EC113)",
-            "teacher_id": "T011",
-            "teacher_name": "Ananya Das",
-            "duration_minutes": 120,
-            "student_count": 100,
-            "reason": "No eligible candidate placement matching teacher availability, capacity, and day constraints."
-          }
-        ]
-      },
-      "completed_at": "2026-11-05T11:14:58.593Z",
-      "approved_at": "2026-11-05T11:14:58.593Z"
+      "status": "locked",
+      "summary": null,
+      "completed_at": null,
+      "approved_at": "2026-11-05T12:23:07.366Z"
     },
     "5": {
       "name": "Independent Validation",
-      "status": "approved",
-      "summary": {
-        "overall_pass": true,
-        "scheduled_classes": 393,
-        "total_classes": 400,
-        "unassigned_classes_count": 7,
-        "room_overlap_pairs_count": 0,
-        "room_overlap_pairs": [],
-        "teacher_overlap_pairs_count": 0,
-        "teacher_overlap_pairs": [],
-        "availability_violations_count": 0,
-        "availability_violations": [],
-        "room_capacity_issues_count": 0,
-        "room_capacity_issues": [],
-        "fixed_constraint_violations_count": 0,
-        "fixed_constraint_violations": [],
-        "student_conflicts_limitation_notice": "Student-level conflict verification requires individual student-to-course registration matrices. In the absence of individual student enrollment records, course code collision prevention and department cohort separation have been enforced.",
-        "runtime_ms": 3.55,
-        "constraint_enforcement_status": [
-          {
-            "constraint": "Room Double-Booking (Hard)",
-            "violations": 0,
-            "status": "Pass (0 Overlaps)"
-          },
-          {
-            "constraint": "Teacher Double-Booking (Hard)",
-            "violations": 0,
-            "status": "Pass (0 Overlaps)"
-          },
-          {
-            "constraint": "Teacher Availability (Hard)",
-            "violations": 0,
-            "status": "Pass (0 Violations)"
-          },
-          {
-            "constraint": "Fixed Room/Slot Compliance (Hard)",
-            "violations": 0,
-            "status": "Pass (100% Compliant)"
-          },
-          {
-            "constraint": "Room Capacity Compliance (Hard)",
-            "violations": 0,
-            "status": "Pass (100% Compliant)"
-          },
-          {
-            "constraint": "Class Duration & Interval Integrity",
-            "violations": 0,
-            "status": "Pass (Compatible consecutive periods verified)"
-          }
-        ]
-      },
-      "completed_at": "2026-11-05T11:14:58.596Z",
-      "approved_at": "2026-11-05T11:14:58.596Z"
+      "status": "locked",
+      "summary": null,
+      "completed_at": null,
+      "approved_at": "2026-11-05T12:23:07.372Z"
     },
     "6": {
       "name": "Final Timetable",
-      "status": "approved",
-      "summary": {
-        "timetable_id": "timetable_random_forest_seed42_repaired",
-        "csv_filename": "timetable_random_forest_seed42_repaired.csv",
-        "scheduled_classes": 393,
-        "total_classes": 400,
-        "completion_percentage": "98.3",
-        "runtime_ms": 2.66,
-        "published_at": "2026-11-05T11:14:58.599Z"
-      },
-      "completed_at": "2026-11-05T11:14:58.599Z",
-      "approved_at": "2026-11-05T11:14:58.599Z"
+      "status": "locked",
+      "summary": null,
+      "completed_at": null,
+      "approved_at": "2026-11-05T12:23:07.378Z"
     }
   },
   "runtime_data": {

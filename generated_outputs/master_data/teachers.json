@@ -1,0 +1,22 @@
+[
+  {
+    "teacher_id": "T001",
+    "teacher_name": "Dr. Rajesh Sharma",
+    "department": "CSE"
+  },
+  {
+    "teacher_id": "T002",
+    "teacher_name": "Prof. Sunita Verma",
+    "department": "CSE"
+  },
+  {
+    "teacher_id": "T004",
+    "teacher_name": "Dr. Priya Nair",
+    "department": "IT"
+  },
+  {
+    "teacher_id": "T005",
+    "teacher_name": "Prof. Vikram Malhotra",
+    "department": "IT"
+  }
+]

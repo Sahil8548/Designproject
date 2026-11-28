@@ -40,6 +40,7 @@
         <button class="nav-link active" data-tab="generate" id="navTabGenerate">Generate</button>
         <button class="nav-link" data-tab="timetable" id="navTabTimetable">Timetable</button>
         <button class="nav-link" data-tab="results" id="navTabResults">Results</button>
+        <button class="nav-link" data-tab="master-data" id="navTabMasterData">🏛️ Master Data</button>
       </nav>
 
       <!-- Header Quick Tools: Sample Loader, Theme Toggle & Reset -->
@@ -114,6 +115,27 @@
       </div>
 
       <!-- 6 Human-Friendly Dataset Cards Grid -->
+      
+      <!-- 🌟 Smart All-in-One Single File Upload Option -->
+      <div class="unified-upload-banner">
+        <div class="unified-banner-left">
+          <div class="unified-badge">⚡ Instant 1-File Smart Preprocessor</div>
+          <h3 class="unified-title">Have All Your Courses in One Single Spreadsheet?</h3>
+          <p class="unified-subtitle">
+            Upload your all-in-one mixed CSV file. Our intelligent preprocessor keeps required columns (Subjects, Teachers, Rooms), safely ignores unneeded columns, and generates the conflict-free timetable immediately.
+          </p>
+        </div>
+        <div class="unified-banner-right">
+          <input type="file" id="inputUnifiedScheduleFile" accept=".csv" style="display: none;">
+          <button class="btn btn-primary" id="btnBrowseUnifiedFile">
+            📁 Upload All-in-One Master CSV
+          </button>
+          <button class="btn btn-ghost btn-xs text-muted mt-1" id="btnDownloadUnifiedTemplate">
+            📥 Download 1-File Template (.csv)
+          </button>
+        </div>
+      </div>
+
       <div class="datasets-grid-header">
         <h2 class="section-title">Required Institutional Datasets</h2>
         <span class="section-hint">Upload each file individually or download blank templates to get started</span>
@@ -818,6 +840,444 @@
       </div>
     </section>
 
+  
+    <!-- ====================================================================
+         VIEW D: MASTER DATA & MULTI-BRANCH FOUNDATION STUDIO (PHASE 1)
+         Hierarchy: College -> Departments -> Sections -> Subjects & Labs
+         ==================================================================== -->
+    <section class="module-view hidden" id="viewMasterData">
+
+      <!-- Master Data Header & Hero -->
+      <div class="master-data-hero">
+        <div class="flex-between flex-wrap gap-3">
+          <div>
+            <div class="hero-badge">🏛️ Institutional Hierarchy &amp; Master Data Hub</div>
+            <h1 class="hero-title" style="font-size: 1.65rem; margin-top: 4px;">College &amp; Multi-Branch Master Catalog</h1>
+            <p class="hero-subtitle" style="margin-top: 4px; max-width: 820px;">
+              Manage the academic hierarchy: <strong>College → Departments / Branches → Sections → Subjects &amp; Labs</strong>, with faculty load limits, classroom &amp; lab facilities, bell schedules, and academic holidays.
+            </p>
+          </div>
+          <div class="flex-align-center gap-2">
+            <button class="btn btn-sm btn-outline" id="btnSyncMasterToScheduler" title="Sync master catalog data with timetable optimizer">
+              ⚡ Sync to Scheduler
+            </button>
+            <button class="btn btn-sm btn-ghost text-error" id="btnResetMasterDataDefaults" title="Reset all master data back to multi-branch institutional defaults">
+              ↺ Reset Defaults
+            </button>
+          </div>
+        </div>
+
+        <!-- Visual Hierarchy Stepper -->
+        <div class="hierarchy-nav-card mt-3">
+          <div class="hierarchy-step">
+            <div class="step-num">1</div>
+            <div class="step-info">
+              <span class="step-label">INSTITUTION</span>
+              <strong class="step-name" id="badgeCollegeName">Apex Institute of Tech (AIET)</strong>
+            </div>
+          </div>
+          <div class="hierarchy-arrow">→</div>
+          <div class="hierarchy-step">
+            <div class="step-num">2</div>
+            <div class="step-info">
+              <span class="step-label">DEPARTMENTS / BRANCHES</span>
+              <strong class="step-name" id="badgeDeptCount">5 Active Branches</strong>
+            </div>
+          </div>
+          <div class="hierarchy-arrow">→</div>
+          <div class="hierarchy-step">
+            <div class="step-num">3</div>
+            <div class="step-info">
+              <span class="step-label">SECTIONS / COHORTS</span>
+              <strong class="step-name" id="badgeSectionCount">6 Cohorts Configured</strong>
+            </div>
+          </div>
+          <div class="hierarchy-arrow">→</div>
+          <div class="hierarchy-step">
+            <div class="step-num">4</div>
+            <div class="step-info">
+              <span class="step-label">CURRICULUM &amp; LABS</span>
+              <strong class="step-name" id="badgeSubjectCount">12 Subjects / Labs</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Master Data Sub-Navigation Tabs -->
+      <div class="master-tabs-bar mt-4">
+        <button class="master-tab-btn active" data-master-tab="departments" id="tabMdDepartments">
+          🏢 Departments / Branches
+          <span class="badge badge-neutral" id="mdCountDepts">5</span>
+        </button>
+        <button class="master-tab-btn" data-master-tab="sections" id="tabMdSections">
+          👥 Sections / Cohorts
+          <span class="badge badge-neutral" id="mdCountSections">6</span>
+        </button>
+        <button class="master-tab-btn" data-master-tab="subjects" id="tabMdSubjects">
+          📚 Subjects &amp; Labs
+          <span class="badge badge-neutral" id="mdCountSubjects">12</span>
+        </button>
+        <button class="master-tab-btn" data-master-tab="teachers" id="tabMdTeachers">
+          👨‍🏫 Faculty &amp; Teachers
+          <span class="badge badge-neutral" id="mdCountTeachers">10</span>
+        </button>
+        <button class="master-tab-btn" data-master-tab="rooms" id="tabMdRooms">
+          🏛️ Rooms &amp; Labs
+          <span class="badge badge-neutral" id="mdCountRooms">11</span>
+        </button>
+        <button class="master-tab-btn" data-master-tab="time-structure" id="tabMdTimeStructure">
+          ⏰ Bell Schedule &amp; Breaks
+        </button>
+        <button class="master-tab-btn" data-master-tab="holidays" id="tabMdHolidays">
+          📅 Academic Calendar / Holidays
+          <span class="badge badge-neutral" id="mdCountHolidays">8</span>
+        </button>
+      </div>
+
+      <!-- 1. DEPARTMENTS PANEL -->
+      <div class="master-panel active" id="panelMdDepartments">
+        <div class="master-panel-toolbar">
+          <div class="flex-align-center gap-2">
+            <input type="text" id="searchDeptsInput" class="form-input form-input-sm" placeholder="Search department by name or code..." style="width: 280px;">
+          </div>
+          <button class="btn btn-sm btn-primary" id="btnOpenAddDeptModal">
+            + Add Department / Branch
+          </button>
+        </div>
+
+        <div class="table-container mt-3">
+          <table class="table master-data-table" id="tableDepts">
+            <thead>
+              <tr>
+                <th style="width: 90px;">Code</th>
+                <th>Department / Branch Name</th>
+                <th>Head of Department (HOD)</th>
+                <th>Official Email</th>
+                <th style="width: 100px;">Color</th>
+                <th style="width: 100px; text-align: center;">Status</th>
+                <th style="width: 90px; text-align: center;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyDepartments">
+              <!-- Dynamic rows -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 2. SECTIONS PANEL -->
+      <div class="master-panel hidden" id="panelMdSections">
+        <div class="master-panel-toolbar">
+          <div class="flex-align-center gap-2">
+            <select id="filterSectionDept" class="form-select form-select-sm" style="width: 220px;">
+              <option value="ALL">All Departments</option>
+            </select>
+            <input type="text" id="searchSectionsInput" class="form-input form-input-sm" placeholder="Search section..." style="width: 200px;">
+          </div>
+          <button class="btn btn-sm btn-primary" id="btnOpenAddSectionModal">
+            + Add Section / Cohort
+          </button>
+        </div>
+
+        <div class="table-container mt-3">
+          <table class="table master-data-table" id="tableSections">
+            <thead>
+              <tr>
+                <th style="width: 130px;">Section ID</th>
+                <th>Cohort / Section Name</th>
+                <th>Department / Branch</th>
+                <th style="width: 130px;">Degree &amp; Sem</th>
+                <th style="width: 100px; text-align: center;">Strength</th>
+                <th style="width: 110px; text-align: center;">Subjects</th>
+                <th style="width: 90px; text-align: center;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tbodySections">
+              <!-- Dynamic rows -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 3. SUBJECTS & LABS PANEL -->
+      <div class="master-panel hidden" id="panelMdSubjects">
+        <div class="master-panel-toolbar">
+          <div class="flex-align-center gap-2">
+            <select id="filterSubjectDept" class="form-select form-select-sm" style="width: 200px;">
+              <option value="ALL">All Departments</option>
+            </select>
+            <select id="filterSubjectType" class="form-select form-select-sm" style="width: 160px;">
+              <option value="ALL">All Lab Types</option>
+              <option value="None">Theory Only</option>
+              <option value="Computer Lab">Computer Lab</option>
+              <option value="Electronics Lab">Electronics Lab</option>
+              <option value="Mechanical Workshop">Mechanical Workshop</option>
+            </select>
+            <input type="text" id="searchSubjectsInput" class="form-input form-input-sm" placeholder="Search course code or name..." style="width: 200px;">
+          </div>
+          <button class="btn btn-sm btn-primary" id="btnOpenAddSubjectModal">
+            + Add Subject / Lab
+          </button>
+        </div>
+
+        <div class="table-container mt-3">
+          <table class="table master-data-table" id="tableSubjects">
+            <thead>
+              <tr>
+                <th style="width: 95px;">Code</th>
+                <th>Subject / Course Title</th>
+                <th>Department</th>
+                <th style="width: 110px;">Semester</th>
+                <th style="width: 80px; text-align: center;">Theory Hrs</th>
+                <th style="width: 80px; text-align: center;">Lab Hrs</th>
+                <th style="width: 140px;">Lab Type</th>
+                <th style="width: 130px; text-align: center;">Continuous Periods</th>
+                <th style="width: 65px; text-align: center;">Credits</th>
+                <th style="width: 90px; text-align: center;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tbodySubjects">
+              <!-- Dynamic rows -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 4. FACULTY & TEACHERS PANEL -->
+      <div class="master-panel hidden" id="panelMdTeachers">
+        <div class="master-panel-toolbar">
+          <div class="flex-align-center gap-2">
+            <select id="filterTeacherDept" class="form-select form-select-sm" style="width: 220px;">
+              <option value="ALL">All Departments</option>
+            </select>
+            <input type="text" id="searchTeachersInput" class="form-input form-input-sm" placeholder="Search teacher by name or ID..." style="width: 220px;">
+          </div>
+          <button class="btn btn-sm btn-primary" id="btnOpenAddTeacherModal">
+            + Add Faculty Member
+          </button>
+        </div>
+
+        <div class="table-container mt-3">
+          <table class="table master-data-table" id="tableTeachers">
+            <thead>
+              <tr>
+                <th style="width: 80px;">ID</th>
+                <th>Teacher Full Name</th>
+                <th>Primary Department</th>
+                <th>Designation &amp; Qualification</th>
+                <th style="width: 100px; text-align: center;">Max Load/Wk</th>
+                <th style="width: 110px; text-align: center;">Cross-Branch</th>
+                <th>Subjects They Can Teach</th>
+                <th>Preferred Slots</th>
+                <th style="width: 90px; text-align: center;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyTeachers">
+              <!-- Dynamic rows -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 5. ROOMS & LABS PANEL -->
+      <div class="master-panel hidden" id="panelMdRooms">
+        <div class="master-panel-toolbar">
+          <div class="flex-align-center gap-2">
+            <select id="filterRoomType" class="form-select form-select-sm" style="width: 180px;">
+              <option value="ALL">All Room Types</option>
+              <option value="Classroom">Classroom</option>
+              <option value="Computer Lab">Computer Lab</option>
+              <option value="Electronics Lab">Electronics Lab</option>
+              <option value="Mechanical Workshop">Mechanical Workshop</option>
+              <option value="Seminar Hall">Seminar Hall</option>
+            </select>
+            <input type="text" id="searchRoomsInput" class="form-input form-input-sm" placeholder="Search room or building..." style="width: 220px;">
+          </div>
+          <button class="btn btn-sm btn-primary" id="btnOpenAddRoomModal">
+            + Add Classroom / Lab
+          </button>
+        </div>
+
+        <div class="table-container mt-3">
+          <table class="table master-data-table" id="tableRooms">
+            <thead>
+              <tr>
+                <th style="width: 85px;">Room ID</th>
+                <th>Room / Facility Name</th>
+                <th>Building &amp; Floor</th>
+                <th style="width: 150px;">Facility Type</th>
+                <th style="width: 85px; text-align: center;">Capacity</th>
+                <th>Assigned Department</th>
+                <th style="width: 90px; text-align: center;">Is Lab</th>
+                <th style="width: 90px; text-align: center;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyRooms">
+              <!-- Dynamic rows -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 6. BELL SCHEDULE & BREAKS PANEL -->
+      <div class="master-panel hidden" id="panelMdTimeStructure">
+        <div class="time-structure-card">
+          <div class="time-structure-header">
+            <div>
+              <h3 class="font-bold text-main" style="font-size: 15px;">Daily Academic Time Structure &amp; Interval Breaks</h3>
+              <p class="text-xs text-muted">Configure period durations, tea breaks, and lunch hours. The scheduling engine uses these boundaries to avoid fatigue.</p>
+            </div>
+            <button class="btn btn-sm btn-primary" id="btnSaveTimeStructure">
+              💾 Save Schedule Structure
+            </button>
+          </div>
+
+          <div class="time-structure-grid mt-4">
+            <div class="form-group">
+              <label class="form-label" for="tsStartTime">College Start Time</label>
+              <input type="time" id="tsStartTime" class="form-input font-mono" value="09:00">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="tsPeriodDuration">Period Duration (Minutes)</label>
+              <input type="number" id="tsPeriodDuration" class="form-input font-mono" min="30" max="120" value="60">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="tsTotalPeriods">Total Periods per Day</label>
+              <input type="number" id="tsTotalPeriods" class="form-input font-mono" min="4" max="10" value="8">
+            </div>
+          </div>
+
+          <div class="breaks-config-grid mt-4">
+            <!-- Short Break Card -->
+            <div class="break-card">
+              <div class="break-card-header">
+                <span class="font-bold text-main" style="font-size: 13.5px;">☕ Morning Short Break / Recess</span>
+                <label class="toggle-switch-compact">
+                  <input type="checkbox" id="tsShortBreakEnabled" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div class="form-row-grid mt-2">
+                <div class="form-group">
+                  <label class="form-label" for="tsShortBreakAfter">After Period</label>
+                  <select id="tsShortBreakAfter" class="form-select form-select-sm">
+                    <option value="1">Period 1</option>
+                    <option value="2" selected>Period 2</option>
+                    <option value="3">Period 3</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="tsShortBreakDuration">Duration (Mins)</label>
+                  <input type="number" id="tsShortBreakDuration" class="form-input form-input-sm font-mono" value="15">
+                </div>
+                <div class="form-group" style="grid-column: span 2;">
+                  <label class="form-label" for="tsShortBreakLabel">Display Label</label>
+                  <input type="text" id="tsShortBreakLabel" class="form-input form-input-sm" value="Morning Tea Break">
+                </div>
+              </div>
+            </div>
+
+            <!-- Lunch Break Card -->
+            <div class="break-card">
+              <div class="break-card-header">
+                <span class="font-bold text-main" style="font-size: 13.5px;">🍱 Afternoon Lunch Interval</span>
+                <label class="toggle-switch-compact">
+                  <input type="checkbox" id="tsLunchBreakEnabled" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div class="form-row-grid mt-2">
+                <div class="form-group">
+                  <label class="form-label" for="tsLunchBreakAfter">After Period</label>
+                  <select id="tsLunchBreakAfter" class="form-select form-select-sm">
+                    <option value="3">Period 3</option>
+                    <option value="4" selected>Period 4</option>
+                    <option value="5">Period 5</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="tsLunchBreakDuration">Duration (Mins)</label>
+                  <input type="number" id="tsLunchBreakDuration" class="form-input form-input-sm font-mono" value="45">
+                </div>
+                <div class="form-group" style="grid-column: span 2;">
+                  <label class="form-label" for="tsLunchBreakLabel">Display Label</label>
+                  <input type="text" id="tsLunchBreakLabel" class="form-input form-input-sm" value="Lunch Interval">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Working Days Selection -->
+          <div class="working-days-bar mt-4">
+            <span class="font-bold text-main" style="font-size: 13px;">Working Days:</span>
+            <div class="flex-align-center gap-3 mt-1">
+              <label class="checkbox-label"><input type="checkbox" id="wdMon" checked> Monday</label>
+              <label class="checkbox-label"><input type="checkbox" id="wdTue" checked> Tuesday</label>
+              <label class="checkbox-label"><input type="checkbox" id="wdWed" checked> Wednesday</label>
+              <label class="checkbox-label"><input type="checkbox" id="wdThu" checked> Thursday</label>
+              <label class="checkbox-label"><input type="checkbox" id="wdFri" checked> Friday</label>
+              <label class="checkbox-label"><input type="checkbox" id="wdSat"> Saturday (Half Day / Labs)</label>
+            </div>
+          </div>
+
+          <!-- Timeline Slots Preview Bar -->
+          <div class="slots-preview-section mt-4">
+            <span class="font-bold text-main" style="font-size: 13px;">Generated Daily Time Slots Preview:</span>
+            <div class="slots-timeline-ribbon mt-2" id="tsSlotsRibbon">
+              <!-- Dynamically populated periods and breaks -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. HOLIDAYS PANEL -->
+      <div class="master-panel hidden" id="panelMdHolidays">
+        <div class="holiday-banner-alert">
+          <div class="flex-align-center gap-2">
+            <span style="font-size: 20px;">📅</span>
+            <div>
+              <strong>Strict Academic Calendar Holiday Rules:</strong>
+              <p class="text-xs text-muted mt-1" style="margin-bottom: 0;">
+                All declared government holidays and festivals with "Block Classes" active strictly prohibit classes. The scheduling engine mathematically bypasses these dates.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="master-panel-toolbar mt-3">
+          <div class="flex-align-center gap-2">
+            <input type="text" id="searchMdHolidaysInput" class="form-input form-input-sm" placeholder="Search festival or holiday..." style="width: 250px;">
+          </div>
+          <button class="btn btn-sm btn-outline" id="btnSyncGoogleCalendarFromMd" style="margin-right: 8px;">
+            <span style="color: #4285f4; margin-right: 4px;">📅</span> Sync Google Calendar
+          </button>
+          <button class="btn btn-sm btn-primary" id="btnOpenAddHolidayModalFromMd">
+            + Declare New Holiday
+          </button>
+        </div>
+
+        <div class="table-container mt-3">
+          <table class="table master-data-table" id="tableMdHolidays">
+            <thead>
+              <tr>
+                <th style="width: 120px;">Date</th>
+                <th style="width: 100px;">Day</th>
+                <th>Holiday / Festival Name</th>
+                <th style="width: 160px;">Category</th>
+                <th>Notice / Academic Description</th>
+                <th style="width: 120px; text-align: center;">Block Classes</th>
+                <th style="width: 80px; text-align: center;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyMdHolidays">
+              <!-- Dynamic rows -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
   </main>
 
   <!-- ====================================================================
@@ -1132,12 +1592,346 @@
       <div class="studio-modal-footer">
         <div class="modal-footer-left">
           <button class="btn btn-sm btn-ghost text-error" id="btnResetDefaultHolidays">↺ Reset Defaults</button>
+          <button class="btn btn-sm btn-outline" id="btnSyncGoogleCalendar" title="Import official gazetted & festival holidays directly from Google Calendar" style="margin-left: 6px;">
+            <span style="color: #4285f4; margin-right: 4px;">📅</span> Sync from Google Calendar
+          </button>
         </div>
         <div class="modal-footer-right">
           <button class="btn btn-sm btn-secondary" id="btnCloseHolidayModalFooter">Close</button>
           <button class="btn btn-sm btn-primary" id="btnSaveAndApplyHolidays">
             💾 Save &amp; Re-Optimize Timetable
           </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT DEPARTMENT -->
+  <div class="studio-modal-backdrop hidden" id="modalEditDept" role="dialog" aria-modal="true" aria-labelledby="deptModalTitle">
+    <div class="studio-modal-dialog">
+      <div class="studio-modal-header">
+        <div class="flex-align-center gap-2">
+          <div class="modal-header-icon">🏢</div>
+          <div>
+            <h3 class="studio-modal-title" id="deptModalTitle">Add / Edit Department</h3>
+            <p class="studio-modal-subtitle">Configure academic branch name, code, HOD, and official contact</p>
+          </div>
+        </div>
+        <button class="btn btn-xs btn-ghost btn-close-modal" id="btnCloseDeptModal">✕</button>
+      </div>
+      <div class="studio-modal-body">
+        <form id="formEditDept" class="form-row-grid">
+          <input type="hidden" id="mdDeptId">
+          <div class="form-group">
+            <label class="form-label" for="mdDeptCode">Branch / Dept Code *</label>
+            <input type="text" id="mdDeptCode" class="form-input font-mono" placeholder="e.g. CSE, IT, ECE" required>
+          </div>
+          <div class="form-group" style="grid-column: span 2;">
+            <label class="form-label" for="mdDeptName">Full Department Name *</label>
+            <input type="text" id="mdDeptName" class="form-input" placeholder="e.g. Computer Science & Engineering" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="mdDeptHod">Head of Dept (HOD)</label>
+            <input type="text" id="mdDeptHod" class="form-input" placeholder="e.g. Dr. Sarah Jenkins">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="mdDeptEmail">Official Email</label>
+            <input type="email" id="mdDeptEmail" class="form-input" placeholder="e.g. hod.cse@apex.edu">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="mdDeptColor">Theme Color</label>
+            <input type="color" id="mdDeptColor" class="form-input" value="#3b82f6" style="height: 38px; padding: 2px;">
+          </div>
+        </form>
+      </div>
+      <div class="studio-modal-footer">
+        <button class="btn btn-sm btn-secondary" id="btnCloseDeptModalFooter">Cancel</button>
+        <button class="btn btn-sm btn-primary" id="btnSaveDeptSubmit">💾 Save Department</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT SUBJECT & LAB -->
+  <div class="studio-modal-backdrop hidden" id="modalEditSubject" role="dialog" aria-modal="true" aria-labelledby="subModalTitle">
+    <div class="studio-modal-dialog studio-modal-lg">
+      <div class="studio-modal-header">
+        <div class="flex-align-center gap-2">
+          <div class="modal-header-icon">📚</div>
+          <div>
+            <h3 class="studio-modal-title" id="subModalTitle">Add / Edit Subject &amp; Lab Offering</h3>
+            <p class="studio-modal-subtitle">Define theory hours, lab requirements, lab types, and continuous period blocks</p>
+          </div>
+        </div>
+        <button class="btn btn-xs btn-ghost btn-close-modal" id="btnCloseSubModal">✕</button>
+      </div>
+      <div class="studio-modal-body">
+        <form id="formEditSubject" class="form-row-grid">
+          <input type="hidden" id="mdSubId">
+          <div class="form-group">
+            <label class="form-label" for="mdSubCode">Course Code *</label>
+            <input type="text" id="mdSubCode" class="form-input font-mono" placeholder="e.g. CS-301" required>
+          </div>
+          <div class="form-group" style="grid-column: span 2;">
+            <label class="form-label" for="mdSubName">Subject / Course Title *</label>
+            <input type="text" id="mdSubName" class="form-input" placeholder="e.g. Data Structures & Algorithms" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="mdSubDept">Department / Branch *</label>
+            <select id="mdSubDept" class="form-select" required></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="mdSubSemester">Semester</label>
+            <select id="mdSubSemester" class="form-select">
+              <option value="1st Semester">1st Semester</option>
+              <option value="2nd Semester">2nd Semester</option>
+              <option value="3rd Semester" selected>3rd Semester</option>
+              <option value="4th Semester">4th Semester</option>
+              <option value="5th Semester">5th Semester</option>
+              <option value="6th Semester">6th Semester</option>
+              <option value="7th Semester">7th Semester</option>
+              <option value="8th Semester">8th Semester</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="mdSubCredits">Credits</label>
+            <input type="number" id="mdSubCredits" class="form-input font-mono" min="1" max="6" value="4">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="mdSubTheoryHours">Theory Hours / Week *</label>
+            <input type="number" id="mdSubTheoryHours" class="form-input font-mono" min="0" max="6" value="3" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="mdSubLabHours">Lab Hours / Week</label>
+            <input type="number" id="mdSubLabHours" class="form-input font-mono" min="0" max="6" value="2">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="mdSubLabType">Lab Type Required</label>
+            <select id="mdSubLabType" class="form-select">
+              <option value="None">None (Theory Only)</option>
+              <option value="Computer Lab" selected>Computer Lab</option>
+              <option value="Electronics Lab">Electronics Lab</option>
+              <option value="Mechanical Workshop">Mechanical Workshop</option>
+              <option value="Physics/Chemistry Lab">Physics/Chemistry Lab</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="mdSubContinuous">Continuous Periods Needed *</label>
+            <select id="mdSubContinuous" class="form-select font-mono">
+              <option value="1">1 Period (Normal Lecture)</option>
+              <option value="2" selected>2 Periods (Consecutive Block)</option>
+              <option value="3">3 Periods (Workshop / Project Block)</option>
+            </select>
+          </div>
+          <div class="form-group" style="grid-column: span 3;">
+            <label class="form-label" for="mdSubDesc">Description / Syllabus Overview</label>
+            <input type="text" id="mdSubDesc" class="form-input" placeholder="Brief outline of topics covered">
+          </div>
+        </form>
+      </div>
+      <div class="studio-modal-footer">
+        <button class="btn btn-sm btn-secondary" id="btnCloseSubModalFooter">Cancel</button>
+        <button class="btn btn-sm btn-primary" id="btnSaveSubSubmit">💾 Save Subject</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT TEACHER / FACULTY -->
+  <div class="studio-modal-backdrop hidden" id="modalEditTeacher" role="dialog" aria-modal="true" aria-labelledby="tchModalTitle">
+    <div class="studio-modal-dialog studio-modal-lg">
+      <div class="studio-modal-header">
+        <div class="flex-align-center gap-2">
+          <div class="modal-header-icon">👨‍🏫</div>
+          <div>
+            <h3 class="studio-modal-title" id="tchModalTitle">Add / Edit Faculty Member</h3>
+            <p class="studio-modal-subtitle">Configure primary department, workload caps, subjects allowed, and slot preferences</p>
+          </div>
+        </div>
+        <button class="btn btn-xs btn-ghost btn-close-modal" id="btnCloseTchModal">✕</button>
+      </div>
+      <div class="studio-modal-body">
+        <form id="formEditTeacher" class="form-row-grid">
+          <div class="form-group">
+            <label class="form-label" for="mdTchId">Faculty ID *</label>
+            <input type="text" id="mdTchId" class="form-input font-mono" placeholder="e.g. T001" required>
+          </div>
+          <div class="form-group" style="grid-column: span 2;">
+            <label class="form-label" for="mdTchName">Full Name *</label>
+            <input type="text" id="mdTchName" class="form-input" placeholder="e.g. Dr. Rajesh Sharma" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="mdTchDept">Primary Department *</label>
+            <select id="mdTchDept" class="form-select" required></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="mdTchDesignation">Designation</label>
+            <input type="text" id="mdTchDesignation" class="form-input" placeholder="e.g. Professor / Associate Professor">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="mdTchQualification">Qualification</label>
+            <input type="text" id="mdTchQualification" class="form-input" placeholder="e.g. Ph.D in Computer Science">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="mdTchEmail">Official Email</label>
+            <input type="email" id="mdTchEmail" class="form-input" placeholder="e.g. prof@apex.edu">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="mdTchMaxLoad">Max Weekly Load (Hrs) *</label>
+            <input type="number" id="mdTchMaxLoad" class="form-input font-mono" min="4" max="30" value="18" required>
+          </div>
+          <div class="form-group flex-align-center" style="margin-top: 22px;">
+            <label class="checkbox-label font-bold">
+              <input type="checkbox" id="mdTchCrossBranch" checked>
+              Cross-Branch Teaching Allowed
+            </label>
+          </div>
+          <div class="form-group" style="grid-column: span 3;">
+            <label class="form-label" for="mdTchSubjects">Subjects They Can Teach (Comma-separated Course Codes) *</label>
+            <input type="text" id="mdTchSubjects" class="form-input font-mono" placeholder="e.g. CS-301, CS-501, IT-301" required>
+          </div>
+          <div class="form-group" style="grid-column: span 3;">
+            <label class="form-label" for="mdTchPreferredSlots">Preferred Slots (e.g. Monday_09:00, Tuesday_10:00)</label>
+            <input type="text" id="mdTchPreferredSlots" class="form-input font-mono" placeholder="e.g. Monday_09:00, Tuesday_10:00">
+          </div>
+        </form>
+      </div>
+      <div class="studio-modal-footer">
+        <button class="btn btn-sm btn-secondary" id="btnCloseTchModalFooter">Cancel</button>
+        <button class="btn btn-sm btn-primary" id="btnSaveTchSubmit">💾 Save Faculty</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT ROOM OR LAB -->
+  <div class="studio-modal-backdrop hidden" id="modalEditRoom" role="dialog" aria-modal="true" aria-labelledby="roomModalTitle">
+    <div class="studio-modal-dialog">
+      <div class="studio-modal-header">
+        <div class="flex-align-center gap-2">
+          <div class="modal-header-icon">🏛️</div>
+          <div>
+            <h3 class="studio-modal-title" id="roomModalTitle">Add / Edit Classroom or Lab</h3>
+            <p class="studio-modal-subtitle">Configure room code, building, seating capacity, and facility type</p>
+          </div>
+        </div>
+        <button class="btn btn-xs btn-ghost btn-close-modal" id="btnCloseRoomModal">✕</button>
+      </div>
+      <div class="studio-modal-body">
+        <form id="formEditRoom" class="form-row-grid">
+          <div class="form-group">
+            <label class="form-label" for="mdRoomId">Room ID *</label>
+            <input type="text" id="mdRoomId" class="form-input font-mono" placeholder="e.g. R101, LAB_CS1" required>
+          </div>
+          <div class="form-group" style="grid-column: span 2;">
+            <label class="form-label" for="mdRoomName">Facility Name *</label>
+            <input type="text" id="mdRoomName" class="form-input" placeholder="e.g. Lecture Hall 101, Computing Lab 1" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="mdRoomBuilding">Building Block *</label>
+            <input type="text" id="mdRoomBuilding" class="form-input" placeholder="e.g. Aryabhatta Block A" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="mdRoomFloor">Floor</label>
+            <input type="text" id="mdRoomFloor" class="form-input" placeholder="e.g. 1st Floor, 2nd Floor">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="mdRoomType">Facility Type *</label>
+            <select id="mdRoomType" class="form-select" required>
+              <option value="Classroom" selected>Classroom</option>
+              <option value="Computer Lab">Computer Lab</option>
+              <option value="Electronics Lab">Electronics Lab</option>
+              <option value="Mechanical Workshop">Mechanical Workshop</option>
+              <option value="Seminar Hall">Seminar Hall</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="mdRoomCapacity">Seating Capacity *</label>
+            <input type="number" id="mdRoomCapacity" class="form-input font-mono" min="10" max="300" value="60" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="mdRoomDept">Assigned Department</label>
+            <select id="mdRoomDept" class="form-select">
+              <option value="SHARED">SHARED (All Departments)</option>
+            </select>
+          </div>
+          <div class="form-group flex-align-center" style="margin-top: 22px;">
+            <label class="checkbox-label font-bold">
+              <input type="checkbox" id="mdRoomIsLab">
+              Is Practical / Lab Room
+            </label>
+          </div>
+        </form>
+      </div>
+      <div class="studio-modal-footer">
+        <button class="btn btn-sm btn-secondary" id="btnCloseRoomModalFooter">Cancel</button>
+        <button class="btn btn-sm btn-primary" id="btnSaveRoomSubmit">💾 Save Room</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- MODAL: INTERACTIVE TIMETABLE CLASS EDITOR & DELETER -->
+  <div class="studio-modal-backdrop hidden" id="modalEditClassSchedule" role="dialog" aria-modal="true" aria-labelledby="classEditTitle">
+    <div class="studio-modal-dialog">
+      <div class="studio-modal-header">
+        <div class="flex-align-center gap-2">
+          <div class="modal-header-icon">✏️</div>
+          <div>
+            <h3 class="studio-modal-title" id="classEditTitle">Modify Timetable Session</h3>
+            <p class="studio-modal-subtitle">Reschedule slot, substitute faculty, reassign classroom, or cancel session</p>
+          </div>
+        </div>
+        <button class="btn btn-xs btn-ghost btn-close-modal" id="btnCloseClassEditModal">✕</button>
+      </div>
+      <div class="studio-modal-body">
+        <div id="classEditAlert" class="alert alert-danger hidden" style="margin-bottom: 12px; font-size: 12px; padding: 8px 12px; border-radius: 6px; background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3);"></div>
+        <form id="formEditClassSchedule" class="form-row-grid">
+          <input type="hidden" id="editClassId">
+          <input type="hidden" id="editClassSectionId">
+          <div class="form-group" style="grid-column: span 2;">
+            <label class="form-label">Course / Subject</label>
+            <input type="text" id="editClassCourseDisplay" class="form-input font-bold" readonly style="background: var(--bg-hover);">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editClassDay">Day of Week *</label>
+            <select id="editClassDay" class="form-select font-bold">
+              <option value="Monday">Monday</option>
+              <option value="Tuesday">Tuesday</option>
+              <option value="Wednesday">Wednesday</option>
+              <option value="Thursday">Thursday</option>
+              <option value="Friday">Friday</option>
+              <option value="Saturday">Saturday</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editClassStartTime">Start Time *</label>
+            <select id="editClassStartTime" class="form-select font-mono">
+              <option value="09:00">09:00 AM</option>
+              <option value="10:00">10:00 AM</option>
+              <option value="11:15">11:15 AM</option>
+              <option value="12:15">12:15 PM</option>
+              <option value="14:00">02:00 PM</option>
+              <option value="15:00">03:00 PM</option>
+              <option value="16:00">04:00 PM</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editClassDuration">Duration</label>
+            <input type="text" id="editClassDuration" class="form-input font-mono" readonly value="1 Hour (60 mins)" style="background: var(--bg-hover);">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editClassRoom">Classroom / Laboratory *</label>
+            <select id="editClassRoom" class="form-select font-bold"></select>
+          </div>
+          <div class="form-group" style="grid-column: span 2;">
+            <label class="form-label" for="editClassTeacher">Assigned Faculty Member *</label>
+            <select id="editClassTeacher" class="form-select font-bold"></select>
+          </div>
+        </form>
+      </div>
+      <div class="studio-modal-footer flex-between">
+        <button class="btn btn-sm btn-ghost text-error" id="btnDeleteClassSession">🗑️ Cancel / Delete Session</button>
+        <div class="flex-align-center gap-2">
+          <button class="btn btn-sm btn-secondary" id="btnCloseClassEditFooter">Cancel</button>
+          <button class="btn btn-sm btn-primary" id="btnSubmitUpdateClass">💾 Save Changes</button>
         </div>
       </div>
     </div>

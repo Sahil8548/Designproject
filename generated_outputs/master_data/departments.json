@@ -1,0 +1,55 @@
+[
+  {
+    "id": "DEP_CSE",
+    "code": "CSE",
+    "name": "Computer Science & Engineering",
+    "hod_name": "Dr. Sarah Jenkins",
+    "contact_email": "hod.cse@apex.edu",
+    "color": "#3b82f6",
+    "status": "Active"
+  },
+  {
+    "id": "DEP_IT",
+    "code": "IT",
+    "name": "Information Technology",
+    "hod_name": "Dr. Alan Turing",
+    "contact_email": "hod.it@apex.edu",
+    "color": "#10b981",
+    "status": "Active"
+  },
+  {
+    "id": "DEP_ECE",
+    "code": "ECE",
+    "name": "Electronics & Communication Engineering",
+    "hod_name": "Dr. Claude Shannon",
+    "contact_email": "hod.ece@apex.edu",
+    "color": "#f59e0b",
+    "status": "Active"
+  },
+  {
+    "id": "DEP_ME",
+    "code": "ME",
+    "name": "Mechanical Engineering",
+    "hod_name": "Dr. James Watt",
+    "contact_email": "hod.me@apex.edu",
+    "color": "#ec4899",
+    "status": "Active"
+  },
+  {
+    "id": "DEP_AIDS",
+    "code": "AI-DS",
+    "name": "Artificial Intelligence & Data Science",
+    "hod_name": "Dr. Geoffrey Hinton",
+    "contact_email": "hod.aids@apex.edu",
+    "color": "#8b5cf6",
+    "status": "Active"
+  },
+  {
+    "id": "DEPT_ROBOTICS",
+    "code": "ROB",
+    "name": "Robotics & Automation Engineering",
+    "hod": "Dr. Katherine Clark",
+    "email": "hod.robotics@apex.edu",
+    "color": "#06b6d4"
+  }
+]

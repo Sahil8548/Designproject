@@ -1,0 +1,278 @@
+[
+  {
+    "id": "SEC_IT_A",
+    "name": "B.Tech IT Core - Section A",
+    "department_id": "DEP_IT",
+    "degree": "B.Tech",
+    "branch": "Information Technology",
+    "semester": "5th Semester",
+    "student_strength": 60,
+    "subjects": [
+      {
+        "subject_id": "SUB_IT501",
+        "course_code": "IT301",
+        "subject_name": "Database Architecture & Systems",
+        "type": "Theory",
+        "duration_minutes": 60,
+        "weekly_hours": 3,
+        "teacher_id": "T004",
+        "preferred_room_id": "R102"
+      },
+      {
+        "subject_id": "SUB_IT502",
+        "course_code": "IT302",
+        "subject_name": "Advanced Web Engineering Studio",
+        "type": "Practical",
+        "duration_minutes": 120,
+        "weekly_hours": 2,
+        "teacher_id": "T016",
+        "preferred_room_id": "R201"
+      },
+      {
+        "subject_id": "SUB_IT503",
+        "course_code": "IT303",
+        "subject_name": "Cloud Computing Infrastructure",
+        "type": "Theory",
+        "duration_minutes": 60,
+        "weekly_hours": 3,
+        "teacher_id": "T003",
+        "preferred_room_id": "R101"
+      },
+      {
+        "subject_id": "SUB_CS201",
+        "course_code": "CS201",
+        "subject_name": "Artificial Intelligence Principles",
+        "type": "Theory",
+        "duration_minutes": 60,
+        "weekly_hours": 3,
+        "teacher_id": "T015",
+        "preferred_room_id": "R104"
+      },
+      {
+        "subject_id": "SUB_MA102",
+        "course_code": "MA102",
+        "subject_name": "Discrete Mathematics & Logic",
+        "type": "Theory",
+        "duration_minutes": 60,
+        "weekly_hours": 3,
+        "teacher_id": "T006",
+        "preferred_room_id": "R101"
+      }
+    ]
+  },
+  {
+    "id": "SEC_IT_B",
+    "name": "B.Tech IT Core - Section B",
+    "department_id": "DEP_IT",
+    "degree": "B.Tech",
+    "branch": "Information Technology",
+    "semester": "5th Semester",
+    "student_strength": 60,
+    "subjects": [
+      {
+        "subject_id": "SUB_IT501_B",
+        "course_code": "IT301",
+        "subject_name": "Database Architecture & Systems",
+        "type": "Theory",
+        "duration_minutes": 60,
+        "weekly_hours": 3,
+        "teacher_id": "T004",
+        "preferred_room_id": "R102"
+      },
+      {
+        "subject_id": "SUB_IT502_B",
+        "course_code": "IT302",
+        "subject_name": "Advanced Web Engineering Studio",
+        "type": "Practical",
+        "duration_minutes": 120,
+        "weekly_hours": 2,
+        "teacher_id": "T016",
+        "preferred_room_id": "R201"
+      },
+      {
+        "subject_id": "SUB_IT503_B",
+        "course_code": "IT303",
+        "subject_name": "Cloud Computing Infrastructure",
+        "type": "Theory",
+        "duration_minutes": 60,
+        "weekly_hours": 3,
+        "teacher_id": "T003",
+        "preferred_room_id": "R101"
+      },
+      {
+        "subject_id": "SUB_CS201_B",
+        "course_code": "CS201",
+        "subject_name": "Artificial Intelligence Principles",
+        "type": "Theory",
+        "duration_minutes": 60,
+        "weekly_hours": 3,
+        "teacher_id": "T015",
+        "preferred_room_id": "R104"
+      },
+      {
+        "subject_id": "SUB_MA102_B",
+        "course_code": "MA102",
+        "subject_name": "Discrete Mathematics & Logic",
+        "type": "Theory",
+        "duration_minutes": 60,
+        "weekly_hours": 3,
+        "teacher_id": "T006",
+        "preferred_room_id": "R101"
+      }
+    ]
+  },
+  {
+    "id": "SEC_CSE_A",
+    "name": "B.Tech CSE - Section A",
+    "department_id": "DEP_CSE",
+    "degree": "B.Tech",
+    "branch": "Computer Science & Engineering",
+    "semester": "5th Semester",
+    "student_strength": 60,
+    "subjects": [
+      {
+        "subject_id": "SUB_CS501_A",
+        "course_code": "CS301",
+        "subject_name": "Design & Analysis of Algorithms",
+        "type": "Theory",
+        "duration_minutes": 60,
+        "weekly_hours": 3,
+        "teacher_id": "T001",
+        "preferred_room_id": "R101"
+      },
+      {
+        "subject_id": "SUB_CS502_A",
+        "course_code": "CS302",
+        "subject_name": "Computer Architecture & Organization",
+        "type": "Theory",
+        "duration_minutes": 60,
+        "weekly_hours": 3,
+        "teacher_id": "T002",
+        "preferred_room_id": "R102"
+      },
+      {
+        "subject_id": "SUB_CS503_A",
+        "course_code": "CS303",
+        "subject_name": "Theory of Computation & Automata",
+        "type": "Theory",
+        "duration_minutes": 60,
+        "weekly_hours": 3,
+        "teacher_id": "T005",
+        "preferred_room_id": "R103"
+      },
+      {
+        "subject_id": "SUB_CS504_A",
+        "course_code": "CS304",
+        "subject_name": "Systems Programming Lab",
+        "type": "Practical",
+        "duration_minutes": 120,
+        "weekly_hours": 2,
+        "teacher_id": "T020",
+        "preferred_room_id": "R202"
+      }
+    ]
+  },
+  {
+    "id": "SEC_CSE_B",
+    "name": "B.Tech CSE - Section B",
+    "department_id": "DEP_CSE",
+    "degree": "B.Tech",
+    "branch": "Computer Science & Engineering",
+    "semester": "5th Semester",
+    "student_strength": 60,
+    "subjects": [
+      {
+        "subject_id": "SUB_CS501_B",
+        "course_code": "CS301",
+        "subject_name": "Design & Analysis of Algorithms",
+        "type": "Theory",
+        "duration_minutes": 60,
+        "weekly_hours": 3,
+        "teacher_id": "T001",
+        "preferred_room_id": "R101"
+      },
+      {
+        "subject_id": "SUB_CS502_B",
+        "course_code": "CS302",
+        "subject_name": "Computer Architecture & Organization",
+        "type": "Theory",
+        "duration_minutes": 60,
+        "weekly_hours": 3,
+        "teacher_id": "T002",
+        "preferred_room_id": "R102"
+      },
+      {
+        "subject_id": "SUB_CS503_B",
+        "course_code": "CS303",
+        "subject_name": "Theory of Computation & Automata",
+        "type": "Theory",
+        "duration_minutes": 60,
+        "weekly_hours": 3,
+        "teacher_id": "T005",
+        "preferred_room_id": "R103"
+      },
+      {
+        "subject_id": "SUB_CS504_B",
+        "course_code": "CS304",
+        "subject_name": "Systems Programming Lab",
+        "type": "Practical",
+        "duration_minutes": 120,
+        "weekly_hours": 2,
+        "teacher_id": "T020",
+        "preferred_room_id": "R202"
+      }
+    ]
+  },
+  {
+    "id": "SEC_ECE_A",
+    "name": "B.Tech ECE - Section A",
+    "department_id": "DEP_ECE",
+    "degree": "B.Tech",
+    "branch": "Electronics & Communication Engineering",
+    "semester": "3rd Semester",
+    "student_strength": 50,
+    "subjects": [
+      {
+        "subject_id": "SUB_EC301_A",
+        "course_code": "EC301",
+        "subject_name": "Signals and Linear Systems",
+        "type": "Theory",
+        "duration_minutes": 60,
+        "weekly_hours": 3,
+        "teacher_id": "T003",
+        "preferred_room_id": "R103"
+      },
+      {
+        "subject_id": "SUB_EC302_A",
+        "course_code": "EC302",
+        "subject_name": "Analog & Digital Electronics",
+        "type": "Practical",
+        "duration_minutes": 120,
+        "weekly_hours": 2,
+        "teacher_id": "T030",
+        "preferred_room_id": "LAB_EC1"
+      }
+    ]
+  },
+  {
+    "id": "SEC_ME_A",
+    "name": "B.Tech ME - Section A",
+    "department_id": "DEP_ME",
+    "degree": "B.Tech",
+    "branch": "Mechanical Engineering",
+    "semester": "3rd Semester",
+    "student_strength": 45,
+    "subjects": [
+      {
+        "subject_id": "SUB_ME301_A",
+        "course_code": "ME301",
+        "subject_name": "Thermodynamics & Heat Transfer",
+        "type": "Practical",
+        "duration_minutes": 120,
+        "weekly_hours": 2,
+        "teacher_id": "T025",
+        "preferred_room_id": "LAB_ME1"
+      }
+    ]
+  }
+]

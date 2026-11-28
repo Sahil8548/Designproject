@@ -28,9 +28,25 @@ function request(path, method = 'GET', data = null) {
 }
 
 async function runSectionTest() {
-  const server = http.createServer(handleRequest);
-  await new Promise(resolve => server.listen(3000, resolve));
-  console.log('Section Test Server listening on http://localhost:3000');
+  let server = null;
+  try {
+    server = http.createServer(handleRequest);
+    await new Promise((resolve, reject) => {
+      server.once('error', err => {
+        if (err.code === 'EADDRINUSE') {
+          console.log('Using existing server on http://localhost:3000');
+          server = null;
+          resolve();
+        } else {
+          reject(err);
+        }
+      });
+      server.listen(3000, resolve);
+    });
+    if (server) console.log('Section Test Server listening on http://localhost:3000');
+  } catch (e) {
+    console.log('Connecting to existing server on port 3000...');
+  }
 
   try {
     console.log('\n--- 1. GET ALL SECTIONS ---');
@@ -157,7 +173,7 @@ async function runSectionTest() {
     console.log('✓ SECTION-WISE TIMETABLE & GLOBAL LEDGER PASSED WITH 0 COLLISIONS!');
     console.log('====================================================================');
   } finally {
-    server.close();
+    if (server) server.close();
   }
 }
 

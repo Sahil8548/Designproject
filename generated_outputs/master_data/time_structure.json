@@ -1,0 +1,39 @@
+{
+  "college_start_time": "09:00",
+  "period_duration_minutes": 60,
+  "total_periods": 8,
+  "working_days": [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday"
+  ],
+  "saturday_classes": false,
+  "periods": [
+    { "period_no": 1, "start_time": "09:00", "end_time": "10:00", "label": "Period 1 (Morning)" },
+    { "period_no": 2, "start_time": "10:00", "end_time": "11:00", "label": "Period 2 (Core Slot)" },
+    { "period_no": 3, "start_time": "11:15", "end_time": "12:15", "label": "Period 3 (Mid-Morning)" },
+    { "period_no": 4, "start_time": "12:15", "end_time": "13:15", "label": "Period 4 (Pre-Lunch)" },
+    { "period_no": 5, "start_time": "14:00", "end_time": "15:00", "label": "Period 5 (Afternoon)" },
+    { "period_no": 6, "start_time": "15:00", "end_time": "16:00", "label": "Period 6 (Practical Block)" },
+    { "period_no": 7, "start_time": "16:00", "end_time": "17:00", "label": "Period 7 (Evening)" },
+    { "period_no": 8, "start_time": "17:00", "end_time": "18:00", "label": "Period 8 (Elective / Ext)" }
+  ],
+  "short_break": {
+    "enabled": true,
+    "after_period": 2,
+    "start_time": "11:00",
+    "end_time": "11:15",
+    "duration_minutes": 15,
+    "label": "Morning Tea Break"
+  },
+  "lunch_break": {
+    "enabled": true,
+    "after_period": 4,
+    "start_time": "13:15",
+    "end_time": "14:00",
+    "duration_minutes": 45,
+    "label": "Lunch Interval"
+  }
+}

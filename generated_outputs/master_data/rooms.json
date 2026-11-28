@@ -1,0 +1,16 @@
+[
+  {
+    "room_id": "R_LECTURE_HALL_101",
+    "room_name": "Lecture Hall 101",
+    "capacity": 60,
+    "building": "Main Campus",
+    "is_lab": false
+  },
+  {
+    "room_id": "R_SMART_CLASSROOM_201",
+    "room_name": "Smart Classroom 201",
+    "capacity": 60,
+    "building": "Main Campus",
+    "is_lab": false
+  }
+]
